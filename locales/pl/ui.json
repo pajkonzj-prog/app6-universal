@@ -1,0 +1,12 @@
+{
+  "brand": "APP-6 Universal",
+  "title": "Dekoder SIDC",
+  "label": "Kod SIDC",
+  "hint": "Wpisz dokładnie 20 cyfr od 0 do 9.",
+  "fields": {
+    "version": "Wersja", "context": "Kontekst", "standardIdentity": "Przynależność",
+    "symbolSet": "Zestaw symboli", "status": "Status", "hqTaskForceDummy": "HQ / TF / pozoracja",
+    "amplifier": "Szczebel / mobilność", "entity": "Encja", "entityType": "Typ encji",
+    "entitySubtype": "Podtyp encji", "modifier1": "Modyfikator 1", "modifier2": "Modyfikator 2"
+  }
+}
