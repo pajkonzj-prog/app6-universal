@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { describeFields, standard } from './fieldDescriptions'
+import { describeFields, sourcesForVersion } from './fieldDescriptions'
 import { renderSymbolSvg, type RenderMode } from '../render/milsymbolRenderer'
 import { safeParseSidc, type SidcFields, type SidcParseResult } from '../core/sidcParser'
 import pl from '../../locales/pl/ui.json'
@@ -46,15 +46,26 @@ export function Decoder({ code, result, lang }: {
   result: SidcParseResult
   lang: keyof typeof languages
 }) {
+  const [preferred, setPreferred] = useState('')
   const [mode, setMode] = useState<RenderMode>('color')
   const t = languages[lang] ?? languages.en
   if (!result.ok) return <p role="alert" className="mt-3 text-red-800">{t.hint}</p>
 
   const fields = result.data
-  const descriptions = describeFields(fields, lang)
+  const sources = sourcesForVersion(fields.version)
+  const standards = [...sources.keys()].sort()
+  const standard = sources.has(preferred) ? preferred : standards.length === 1 ? standards[0] : ''
+  const descriptions = describeFields(fields, lang, standard, sources)
   const modes = ['color', 'monochrome'] as const
   return <div className="mt-6 grid items-start gap-4 md:grid-cols-[15rem_1fr]">
     <section className="rounded-lg bg-white p-4 md:sticky md:top-4 print:static">
+      {standards.length > 1 && <label className="mb-4 block text-sm">{t.source}
+        <select className="block w-full rounded border p-2" value={standard}
+          onChange={event => setPreferred(event.target.value)}>
+          <option value="">{t.selectStandard}</option>
+          {standards.map(name => <option key={name} value={name}>{name}</option>)}
+        </select>
+      </label>}
       <h2 className="font-semibold">{t.preview}</h2>
       <div className="my-3 flex flex-wrap gap-2 print:hidden">
         {modes.map(key =>
