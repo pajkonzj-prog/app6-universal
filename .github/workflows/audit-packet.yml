@@ -12,14 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -30,13 +30,15 @@ jobs:
           BASE_REF: origin/${{ github.base_ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_BRANCH: ${{ github.head_ref }}
         run: |
           {
             echo "# AUDIT PACKET — PR #$PR_NUMBER: $PR_TITLE"
             echo
             echo "- Branch: \`$HEAD_BRANCH\` -> \`${{ github.base_ref }}\`"
-            echo "- Commit: \`$(git rev-parse HEAD)\`"
+            echo "- PR head: \`$HEAD_SHA\`"
+            echo "- Test merge: \`$(git rev-parse HEAD)\`"
             echo
             echo "## Zmienione pliki"
             echo '```text'
@@ -60,7 +62,7 @@ jobs:
           } > audit-packet.md
 
       - name: Upload audit-packet artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: audit-packet-pr-${{ github.event.pull_request.number }}
           path: audit-packet.md
