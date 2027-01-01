@@ -62,3 +62,15 @@ export function searchSymbols(dictionary: Dictionary, query: string): SymbolMatc
   }
   return matches
 }
+
+// Keep the language of each entry so an English fallback is never attributed to PL.
+export function lookupSymbol(locale: string, standard: string, version: string,
+  set: string, section: Section, code: string) {
+  const language = locale.trim().toLowerCase().split(/[-_]/)[0]
+  for (const key of new Set([language, 'en'])) {
+    const dictionary = dictionaries.get(key)
+    if (dictionary?.meta.standard !== standard || dictionary.meta.sidcVersion !== version) continue
+    const entry = dictionary.symbolSets[set]?.[section]?.[code]
+    if (entry) return { language: dictionary.meta.language, entry }
+  }
+}

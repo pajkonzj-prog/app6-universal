@@ -1,6 +1,6 @@
 # Import Esri JMSML
 
-Import działa poza przeglądarką. Nie dodaje żądań sieciowych do PWA, nie zmienia service workera i nie zapisuje nic w locales/. Etykiety źródłowe służą do kontroli danych. Słownik nie jest jeszcze podłączony do UI.
+Import działa poza przeglądarką. Nie dodaje żądań sieciowych do PWA, nie zmienia service workera i nie zapisuje nic w locales/. Etykiety źródłowe służą do kontroli danych. Dekoder wyświetla je oddzielnie od wpisów słownikowych PL i EN.
 
 ## Źródło i zakres
 

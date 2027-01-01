@@ -1,0 +1,42 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { expect, it } from 'vitest'
+import pl from '../../locales/pl/ui.json'
+import { safeParseSidc } from '../core/sidcParser'
+import { Decoder } from './App'
+
+const sample = '10031000141211020000'
+const decode = (code: string) => renderToStaticMarkup(
+  <Decoder code={code} result={safeParseSidc(code)} lang="pl" />
+)
+
+it('renders both SVG modes and distinguishes source labels from Polish dictionary entries', () => {
+  const html = decode(sample)
+  const images = [...html.matchAll(/src="data:image\/svg\+xml;charset=utf-8,([^"]+)"/g)]
+  expect(images).toHaveLength(2)
+  expect(decodeURIComponent(images[0][1])).toContain('fill="rgb(')
+  expect(decodeURIComponent(images[1][1])).toContain('stroke="black"')
+  for (const text of ['MIL-STD-2525D', 'Armored/Mechanized/Tracked', pl.dictionaryPL,
+    'Piechota zmechanizowana', 'pzmech', 'zmech', 'Platoon/Detachment']) {
+    expect(html).toContain(text)
+  }
+})
+
+it('marks a missing PL modifier as English', () => {
+  const html = decode(sample.slice(0, 16) + '24' + sample.slice(18))
+  expect(html).toContain(pl.dictionaryEN)
+  expect(html).toContain('<span lang="en">bomb disposal</span>')
+})
+
+it('retains the fields without an image for unsupported input', () => {
+  const html = decode('9'.repeat(20))
+  expect(html).toContain(pl.unavailable)
+  expect(html).toContain(pl.fields.entity)
+  expect(html).not.toContain('<img')
+  expect(html).not.toContain('MIL-STD-2525D')
+})
+
+it('shows only validation feedback for malformed input', () => {
+  const html = decode('abc')
+  expect(html).toContain(pl.hint)
+  expect(html).not.toMatch(/<img|<dl/)
+})
