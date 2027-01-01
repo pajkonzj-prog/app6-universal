@@ -1,0 +1,28 @@
+# Audyt obsługi standardów (#23)
+
+Stan aplikacji [4fc1a7e](https://github.com/pajkonzj-prog/app6-universal/tree/4fc1a7e0b5f34c159a11c24c6c34150abfec07f7). Aplikacja dekoduje pola z katalogu JMSML 2525D i renderuje część znaków punktowych. Pełna zgodność z którymkolwiek z czterech wydań pozostaje niezweryfikowana.
+
+| Wydanie | Źródło i dane | Parser aplikacji | Renderer aplikacji | Czego brakuje do weryfikacji |
+| --- | --- | --- | --- | --- |
+| MIL-STD-2525D | Base.xml, biblioteka 2525D, wersja 10 (Base). Jedyny katalog w imporcie. | 20 cyfr, 12 pól. Test przykładu sprawdza etykiety w bazie. | Potwierdzony przykład SVG w kolorze i monochromie. | Porównanie całego katalogu i wyglądu znaków z publikacją normatywną. |
+| APP-6(D) | README Esri deklaruje zakres. Brak osobnego mapowania w imporcie. | Rozdziela 20 cyfr bez rozpoznawania normy. Brak niezależnej walidacji APP. | Brak wyboru APP w wywołaniu biblioteki i odrębnego wzorca APP. | Porównanie kodów, znaczeń i grafiki z materiałem referencyjnym APP-6(D). |
+| APP-6(E) | Brak katalogu w badanej rewizji importu. | 30 cyfr odrzucone. Reguły wydania niezweryfikowane. | Przy 30 cyfrach biblioteka nie jest wywoływana. | Źródło APP-6(E), schemat pól i przykłady z oczekiwanym obrazem. |
+| MIL-STD-2525E | Brak tabel tego wydania w danych aplikacji. | 30 cyfr odrzucone. Brak walidacji semantyki E. | Brak testu wzorca 2525E. Wejście 30-cyfrowe zatrzymuje parser. | Źródło 2525E, definicje wersji, przypadki zgodności i różnic względem D. |
+
+## Dowody i ograniczenia
+
+- Esri JMSML, rewizja z 2024-09-19, [README](https://github.com/Esri/joint-military-symbology-xml/blob/094e7647f0bdd001e42fd2a73ba802c995af20aa/README.md) i [Base.xml](https://github.com/Esri/joint-military-symbology-xml/blob/094e7647f0bdd001e42fd2a73ba802c995af20aa/instance/Base.xml). [Importer](../scripts/parse-jmsml.mjs) wymaga dokładnie jednego standardu MIL-STD-2525D. [Historia inspekcji XML i XSD](JMSML.md).
+- [Baza](../src/data/symbols-master.json) obejmuje 24 zestawy, 2083 klucze encji łącznie z kategoriami, 479 i 149 kluczy modyfikatorów oraz osobno 4 podtypy specjalne. [Dekoder](../src/ui/fieldDescriptions.ts) dobiera źródło według wersji i metadanych. Samo rozpoznanie wersji 10 nie potwierdza APP-6(D).
+- [Parser](../src/core/sidcParser.ts) sprawdza typ, długość i cyfry ASCII. [Wrapper](../src/render/milsymbolRenderer.ts) wymaga poprawnej struktury, isValid() i niepustego SVG. [Lockfile](../package-lock.json) wskazuje milsymbol 3.0.7. Wnioski dotyczą integracji w aplikacji. Możliwości innych konfiguracji biblioteki pozostają niezweryfikowane.
+- [Próba z PR #26](https://github.com/pajkonzj-prog/app6-universal/pull/26) dała SVG dla 1320 z 2083 kluczy encji. [Metoda](COVERAGE.md) bada jedną konfigurację, obejmuje kategorie i pomija ocenę wyglądu oraz grafikę wielopunktową. Wyniku nie można interpretować jako procentu zgodności z normą.
+
+## Powtarzalne przypadki kontrolne
+
+Po instalacji przez `npm ci` na Node.js 24 uruchom `npm test`, `npm run build` i opcjonalnie `npm run --silent report:coverage > coverage.json`.
+
+| Wejście | Oczekiwany wynik | Test |
+| --- | --- | --- |
+| [Przykład 10031000141211020000](SIDC_REFERENCE.md) | 12 pól, Base, Land Units, Infantry, Armored/Mechanized/Tracked, kolorowy SVG i wariant do druku | [pola](../src/core/sidcParser.test.ts), [JMSML](../src/core/jmsml.test.ts), [SVG](../src/render/milsymbolRenderer.test.ts) |
+| 30 zer jako próba długości | SIDC_LENGTH przed interpretacją pól. Próba nie zakłada poprawności kodu E. | [parser](../src/core/sidcParser.test.ts) |
+| 20 dziewiątek jako próba negatywna | Format przechodzi kontrolę struktury, renderer zwraca null | [SVG](../src/render/milsymbolRenderer.test.ts) |
+| Brak żądanego standardu lub sprzeczne źródła | Brak opisu z obcego katalogu, odrzucenie niejednoznacznego źródła | [dobór źródeł](../src/ui/fieldDescriptions.test.ts) |
