@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { describeFields, sourcesForVersion } from './fieldDescriptions'
-import { renderSymbolSvg, type RenderMode } from '../render/milsymbolRenderer'
+import { renderSymbolSvg, textKeys, type SymbolText, type RenderMode } from '../render/milsymbolRenderer'
 import { safeParseSidc, type SidcFields, type SidcParseResult } from '../core/sidcParser'
+import { changeField, choices, editable } from '../core/sidcBuilder'
+import master from '../data/symbols-master.json'
 import pl from '../../locales/pl/ui.json'
 import en from '../../locales/en/ui.json'
 
@@ -36,16 +38,18 @@ export function App() {
           aria-invalid={!result.ok} autoComplete="off" inputMode="numeric"
           className="mt-2 block w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-lg tracking-wide focus:outline-teal-600 sm:text-2xl" />
       </label>
-      <Decoder code={code} result={result} lang={lang} />
+      <Decoder code={code} result={result} lang={lang} onCode={setCode} />
     </section>
   </main>
 }
 
-export function Decoder({ code, result, lang }: {
+export function Decoder({ code, result, lang, onCode }: {
+  onCode?: (code: string) => void
   code: string
   result: SidcParseResult
   lang: keyof typeof languages
 }) {
+  const [text, setText] = useState<SymbolText>({})
   const [preferred, setPreferred] = useState('')
   const [mode, setMode] = useState<RenderMode>('color')
   const t = languages[lang] ?? languages.en
@@ -55,6 +59,7 @@ export function Decoder({ code, result, lang }: {
   const sources = sourcesForVersion(fields.version)
   const standards = [...sources.keys()].sort()
   const standard = sources.has(preferred) ? preferred : standards.length === 1 ? standards[0] : ''
+  const canEdit = sources.get(standard) === master
   const descriptions = describeFields(fields, lang, standard, sources)
   const modes = ['color', 'monochrome'] as const
   return <div className="mt-6 grid items-start gap-4 md:grid-cols-[15rem_1fr]">
@@ -75,7 +80,7 @@ export function Decoder({ code, result, lang }: {
           </button>)}
       </div>
       {modes.map(key => {
-        const svg = renderSymbolSvg(code, key)
+        const svg = renderSymbolSvg(code, key, canEdit ? text : {})
         const print = key === 'monochrome' ? 'print:block' : 'print:hidden'
         return <div key={key} className={`${mode === key ? 'block' : 'hidden'} ${print}`}>
           {svg ? <img className="mx-auto h-36 w-full object-contain" alt={t.preview + ' · ' + t[key]}
@@ -84,7 +89,10 @@ export function Decoder({ code, result, lang }: {
         </div>
       })}
     </section>
-    <dl className="grid gap-3 sm:grid-cols-2">
+    <div className="grid min-w-0 gap-4">
+      {canEdit && onCode && <Builder fields={fields} standard={standard} lang={lang}
+        onCode={onCode} text={text} setText={setText} />}
+      <dl className="grid gap-3 sm:grid-cols-2">
       {(Object.keys(fields) as (keyof SidcFields)[]).map(key => {
         const description = descriptions[key]
         const translation = description?.translation
@@ -107,6 +115,48 @@ export function Decoder({ code, result, lang }: {
           </dd>}
         </div>
       })}
-    </dl>
+      </dl>
+    </div>
   </div>
+}
+
+function Builder({ fields, standard, lang, onCode, text, setText }: {
+  fields: SidcFields
+  standard: string
+  lang: keyof typeof languages
+  onCode: (code: string) => void
+  text: SymbolText
+  setText: (text: SymbolText) => void
+}) {
+  const t = languages[lang] ?? languages.en
+  return <details className="rounded-lg bg-white p-4 print:hidden">
+    <summary className="cursor-pointer font-semibold text-teal-800">{t.builder} · {standard}</summary>
+    <p className="my-3 text-sm text-slate-600">{t.builderHint}</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      {editable.map(key => {
+        const options = choices(fields, key)
+        const values = new Map(Object.entries(options))
+        if (['entityType', 'entitySubtype', 'modifier1', 'modifier2'].includes(key)
+          && !values.has('00')) values.set('00', t.none)
+        if (!values.has(fields[key])) values.set(fields[key], t.unknown)
+        return <label key={key} className="min-w-0 text-sm">{t.fields[key]}
+          <select className="mt-1 block w-full rounded border p-2" value={fields[key]}
+            disabled={values.size === 1}
+            onChange={event => onCode(changeField(fields, key, event.target.value))}>
+            {[...values.keys()].sort().map(value =>
+              <option key={value} value={value} lang={Object.hasOwn(options, value) ? 'en' : lang}>
+                {value} · {values.get(value)}
+              </option>)}
+          </select>
+        </label>
+      })}
+    </div>
+    <p className="my-3 text-sm text-slate-600">{t.textHint}</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      {textKeys.map(key => <label key={key} className="text-sm">{t[key]}
+        <input maxLength={40} autoComplete="off" className="mt-1 block w-full rounded border p-2"
+          value={text[key] ?? ''} onChange={event => setText({ ...text, [key]: event.target.value })} />
+      </label>)}
+    </div>
+  </details>
 }
