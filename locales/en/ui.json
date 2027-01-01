@@ -13,6 +13,13 @@
   "dictionaryPL": "PL dictionary · pending doctrinal review",
   "dictionaryEN": "EN dictionary",
   "synonyms": "Synonyms",
+  "builder": "Symbol builder",
+  "builderHint": "Source labels are in English. Preview availability depends on the field combination.",
+  "none": "None",
+  "uniqueDesignation": "Unique designation",
+  "higherFormation": "Higher formation",
+  "additionalInformation": "Additional information",
+  "textHint": "Text shown on the symbol is separate from the SIDC.",
   "fields": {
     "version": "Version", "context": "Context", "standardIdentity": "Standard identity",
     "symbolSet": "Symbol set", "status": "Status", "hqTaskForceDummy": "HQ / TF / dummy",

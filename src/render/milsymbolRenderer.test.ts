@@ -46,3 +46,13 @@ describe('renderSymbolSvg', () => {
     expect(renderSymbolSvg(sidc)).toBeNull()
   })
 })
+
+it.each(['color', 'monochrome'] as const)('escapes text amplifiers in %s SVG', mode => {
+  const svg = renderSymbolSvg(sidc, mode, {
+    uniqueDesignation: 'A<&>', higherFormation: 'Bravo', additionalInformation: 'Łódź',
+  })
+  expect(svg).toContain('A&lt;&amp;&gt;')
+  expect(svg).toContain('Bravo')
+  expect(svg).toContain('Łódź')
+  expect(renderSymbolSvg(sidc, mode)).not.toContain('Bravo')
+})

@@ -13,6 +13,13 @@
   "dictionaryPL": "Słownik PL · wymaga weryfikacji doktrynalnej",
   "dictionaryEN": "Słownik EN",
   "synonyms": "Synonimy",
+  "builder": "Kreator znaku",
+  "builderHint": "Etykiety źródłowe w języku angielskim. Dostępność podglądu zależy od kombinacji pól.",
+  "none": "Brak",
+  "uniqueDesignation": "Oznaczenie własne",
+  "higherFormation": "Formacja nadrzędna",
+  "additionalInformation": "Informacje dodatkowe",
+  "textHint": "Opisy widoczne na znaku nie są częścią SIDC.",
   "fields": {
     "version": "Wersja", "context": "Kontekst", "standardIdentity": "Przynależność",
     "symbolSet": "Zestaw symboli", "status": "Status", "hqTaskForceDummy": "HQ / TF / pozoracja",

@@ -40,3 +40,14 @@ it('shows only validation feedback for malformed input', () => {
   expect(html).toContain(pl.hint)
   expect(html).not.toMatch(/<img|<dl/)
 })
+
+it('offers the builder only for a supported source with a writable SIDC', () => {
+  const build = (code: string) => renderToStaticMarkup(
+    <Decoder code={code} result={safeParseSidc(code)} lang="pl" onCode={() => {}} />
+  )
+  const html = build(sample)
+  expect(html).toContain(pl.builder)
+  expect(html).toContain(pl.uniqueDesignation)
+  expect(html.match(/<select/g)).toHaveLength(11)
+  expect(build('9'.repeat(20))).not.toContain(pl.builder)
+})
