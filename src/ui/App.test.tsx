@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { expect, it } from 'vitest'
+import ms from 'milsymbol'
+import { expect, it, vi } from 'vitest'
 import pl from '../../locales/pl/ui.json'
 import { safeParseSidc } from '../core/sidcParser'
 import { Decoder } from './App'
@@ -32,6 +33,7 @@ it('retains the fields without an image for unsupported input', () => {
   expect(html).toContain(pl.unavailable)
   expect(html).toContain(pl.fields.entity)
   expect(html).not.toContain('<img')
+  expect(html).not.toContain(pl.copyLink)
   expect(html).not.toContain('MIL-STD-2525D')
 })
 
@@ -47,7 +49,19 @@ it('offers the builder only for a supported source with a writable SIDC', () => 
   )
   const html = build(sample)
   expect(html).toContain(pl.builder)
+  expect(html).toContain(pl.copyLink)
   expect(html).toContain(pl.uniqueDesignation)
   expect(html.match(/<select/g)).toHaveLength(11)
   expect(build('9'.repeat(20))).not.toContain(pl.builder)
+})
+
+it('hides the copy link when the renderer rejects an editable SIDC', () => {
+  const svg = vi.spyOn(ms.Symbol.prototype, 'asSVG').mockReturnValueOnce('')
+  try {
+    const html = decode(sample)
+    expect(html).toContain(pl.unavailable)
+    expect(html).not.toContain(pl.copyLink)
+  } finally {
+    svg.mockRestore()
+  }
 })

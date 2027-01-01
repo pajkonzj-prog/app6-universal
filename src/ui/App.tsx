@@ -79,6 +79,9 @@ export function Decoder({ code, result, lang, onCode, initialText }: {
   const standards = [...sources.keys()].sort()
   const standard = sources.has(preferred) ? preferred : standards.length === 1 ? standards[0] : ''
   const canEdit = sources.get(standard) === master
+  const previewText = canEdit ? text : {}
+  const colorSvg = renderSymbolSvg(code, 'color', previewText)
+  const canShare = canEdit && Boolean(colorSvg)
   const descriptions = describeFields(fields, lang, standard, sources)
   const hash = symbolHash(code, text)
   const modes = ['color', 'monochrome'] as const
@@ -100,7 +103,7 @@ export function Decoder({ code, result, lang, onCode, initialText }: {
           </button>)}
       </div>
       {modes.map(key => {
-        const svg = renderSymbolSvg(code, key, canEdit ? text : {})
+        const svg = key === 'color' ? colorSvg : renderSymbolSvg(code, key, previewText)
         const print = key === 'monochrome' ? 'print:block' : 'print:hidden'
         return <div key={key} className={`${mode === key ? 'block' : 'hidden'} ${print}`}>
           {svg ? <img className="mx-auto h-36 w-full object-contain" alt={t.preview + ' · ' + t[key]}
@@ -108,7 +111,7 @@ export function Decoder({ code, result, lang, onCode, initialText }: {
             : <p role="status">{t.unavailable}</p>}
         </div>
       })}
-      {canEdit && <CopyLink key={hash} hash={hash} lang={lang} />}
+      {canShare && <CopyLink key={hash} hash={hash} lang={lang} />}
     </section>
     <div className="grid min-w-0 gap-4">
       {canEdit && onCode && <Builder fields={fields} standard={standard} lang={lang}
