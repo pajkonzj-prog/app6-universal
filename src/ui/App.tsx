@@ -3,6 +3,7 @@ import { describeFields, sourcesForVersion } from './fieldDescriptions'
 import { renderSymbolSvg, textKeys, type SymbolText, type RenderMode } from '../render/milsymbolRenderer'
 import { safeParseSidc, type SidcFields, type SidcParseResult } from '../core/sidcParser'
 import { changeField, choices, editable } from '../core/sidcBuilder'
+import { parseSymbolHash, symbolHash, textLimit } from '../core/symbolUrl'
 import master from '../data/symbols-master.json'
 import pl from '../../locales/pl/ui.json'
 import en from '../../locales/en/ui.json'
@@ -11,7 +12,24 @@ const languages = { pl, en }
 
 export function App() {
   const [lang, setLang] = useState<'pl' | 'en'>('pl')
-  const [code, setCode] = useState('10031000141211020000')
+  const [hash, setHash] = useState(() => globalThis.location?.hash ?? '')
+  useEffect(() => {
+    const restore = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', restore)
+    return () => window.removeEventListener('hashchange', restore)
+  }, [])
+  return <Editor key={hash} hash={hash} lang={lang} setLang={setLang} />
+}
+
+type Language = keyof typeof languages
+
+function Editor({ hash, lang, setLang }: {
+  hash: string
+  lang: Language
+  setLang: (lang: Language) => void
+}) {
+  const [initial] = useState(() => parseSymbolHash(hash))
+  const [code, setCode] = useState(initial?.sidc ?? '10031000141211020000')
   const t = languages[lang] ?? languages.en
   useEffect(() => {
     document.title = t.brand
@@ -38,18 +56,19 @@ export function App() {
           aria-invalid={!result.ok} autoComplete="off" inputMode="numeric"
           className="mt-2 block w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-lg tracking-wide focus:outline-teal-600 sm:text-2xl" />
       </label>
-      <Decoder code={code} result={result} lang={lang} onCode={setCode} />
+      <Decoder code={code} result={result} lang={lang} onCode={setCode} initialText={initial?.text} />
     </section>
   </main>
 }
 
-export function Decoder({ code, result, lang, onCode }: {
+export function Decoder({ code, result, lang, onCode, initialText }: {
+  initialText?: SymbolText
   onCode?: (code: string) => void
   code: string
   result: SidcParseResult
   lang: keyof typeof languages
 }) {
-  const [text, setText] = useState<SymbolText>({})
+  const [text, setText] = useState<SymbolText>(initialText ?? {})
   const [preferred, setPreferred] = useState('')
   const [mode, setMode] = useState<RenderMode>('color')
   const t = languages[lang] ?? languages.en
@@ -60,7 +79,11 @@ export function Decoder({ code, result, lang, onCode }: {
   const standards = [...sources.keys()].sort()
   const standard = sources.has(preferred) ? preferred : standards.length === 1 ? standards[0] : ''
   const canEdit = sources.get(standard) === master
+  const previewText = canEdit ? text : {}
+  const colorSvg = renderSymbolSvg(code, 'color', previewText)
+  const canShare = canEdit && Boolean(colorSvg)
   const descriptions = describeFields(fields, lang, standard, sources)
+  const hash = symbolHash(code, text)
   const modes = ['color', 'monochrome'] as const
   return <div className="mt-6 grid items-start gap-4 md:grid-cols-[15rem_1fr]">
     <section className="rounded-lg bg-white p-4 md:sticky md:top-4 print:static">
@@ -80,7 +103,7 @@ export function Decoder({ code, result, lang, onCode }: {
           </button>)}
       </div>
       {modes.map(key => {
-        const svg = renderSymbolSvg(code, key, canEdit ? text : {})
+        const svg = key === 'color' ? colorSvg : renderSymbolSvg(code, key, previewText)
         const print = key === 'monochrome' ? 'print:block' : 'print:hidden'
         return <div key={key} className={`${mode === key ? 'block' : 'hidden'} ${print}`}>
           {svg ? <img className="mx-auto h-36 w-full object-contain" alt={t.preview + ' · ' + t[key]}
@@ -88,6 +111,7 @@ export function Decoder({ code, result, lang, onCode }: {
             : <p role="status">{t.unavailable}</p>}
         </div>
       })}
+      {canShare && <CopyLink key={hash} hash={hash} lang={lang} />}
     </section>
     <div className="grid min-w-0 gap-4">
       {canEdit && onCode && <Builder fields={fields} standard={standard} lang={lang}
@@ -154,9 +178,28 @@ function Builder({ fields, standard, lang, onCode, text, setText }: {
     <p className="my-3 text-sm text-slate-600">{t.textHint}</p>
     <div className="grid gap-3 sm:grid-cols-2">
       {textKeys.map(key => <label key={key} className="text-sm">{t[key]}
-        <input maxLength={40} autoComplete="off" className="mt-1 block w-full rounded border p-2"
+        <input maxLength={textLimit} autoComplete="off" className="mt-1 block w-full rounded border p-2"
           value={text[key] ?? ''} onChange={event => setText({ ...text, [key]: event.target.value })} />
       </label>)}
     </div>
   </details>
+}
+
+function CopyLink({ hash, lang }: { hash: string, lang: Language }) {
+  const t = languages[lang] ?? languages.en
+  const [status, setStatus] = useState<'copied' | 'copyFailed'>()
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(location.origin + location.pathname + hash)
+      setStatus('copied')
+    } catch {
+      setStatus('copyFailed')
+    }
+  }
+  return <div className="mt-3 text-sm print:hidden">
+    <button type="button" className="rounded bg-teal-800 px-3 py-2 text-white" onClick={copy}>
+      {t.copyLink}
+    </button>
+    <p role="status">{status && t[status]}</p>
+  </div>
 }
