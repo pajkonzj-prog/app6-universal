@@ -1,9 +1,8 @@
-name: Auto-Sync NATO APP-6 (JMSML)
+name: Sync Esri JMSML
 
 on:
-  # Cron włączymy ponownie w feat/jmsml-parser po dodaniu scripts/parse-jmsml.mjs.
-  # schedule:
-  #   - cron: '0 4 * * 1'
+  schedule:
+    - cron: '0 4 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -13,33 +12,39 @@ permissions:
 jobs:
   sync-symbology:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHON: /usr/bin/python3
     steps:
-      - name: Checkout repozytorium
-        uses: actions/checkout@v4
-
-      - name: Konfiguracja Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
-
-      - name: Pobranie najnowszego JMSML (Esri)
+          cache: npm
+      - name: Install XML validation tools and test dependencies
         run: |
-          git clone --depth 1 https://github.com/Esri/joint-military-symbology-xml.git tmp-jmsml
-
-      - name: Parsowanie XML do bazy JSON
-        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-lxml
           npm ci
-          node scripts/parse-jmsml.mjs ./tmp-jmsml ./src/data/symbols-master.json
-          rm -rf tmp-jmsml
-
-      - name: Utworzenie Pull Requesta jeśli są zmiany
-        uses: peter-evans/create-pull-request@v6
+      - name: Fetch Esri XML and schemas outside the application
+        run: |
+          git clone --depth 1 --branch dev --single-branch --sparse --filter=blob:none \
+            https://github.com/Esri/joint-military-symbology-xml.git "$RUNNER_TEMP/jmsml"
+          git -C "$RUNNER_TEMP/jmsml" sparse-checkout set schema instance
+      - name: Generate dictionary
+        run: node scripts/parse-jmsml.mjs "$RUNNER_TEMP/jmsml" scripts/jmsml.json
+      - name: Validate saved JSON against XML and SIDC reference
+        run: |
+          node scripts/parse-jmsml.mjs "$RUNNER_TEMP/jmsml" scripts/jmsml.json --validate
+          npm test
+      - uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c # v6
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: 'chore(data): automatyczna aktualizacja bazy symboli z JMSML'
-          title: 'Automatyczna aktualizacja standardu NATO APP-6 (JMSML)'
-          body: |
-            Wykryto zmiany w oficjalnym repozytorium Esri JMSML.
-            Zaktualizowano `src/data/symbols-master.json`.
-            Sprawdź zmiany i zatwierdź PR, aby zaktualizować aplikację PWA.
+          base: main
           branch: auto/sync-jmsml
+          add-paths: src/data/symbols-master.json
+          commit-message: 'chore(data): synchronizacja słownika Esri JMSML'
+          title: 'Aktualizacja słownika MIL-STD-2525D z Esri JMSML'
+          body: 'Sprawdź SHA źródła w meta oraz zmiany kodów i etykiet przed scaleniem.'
