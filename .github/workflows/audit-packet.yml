@@ -1,0 +1,67 @@
+name: Build Audit Packet
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  packet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate audit-packet.md
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          {
+            echo "# AUDIT PACKET — PR #$PR_NUMBER: $PR_TITLE"
+            echo
+            echo "- Branch: \`$HEAD_BRANCH\` -> \`${{ github.base_ref }}\`"
+            echo "- Commit: \`$(git rev-parse HEAD)\`"
+            echo
+            echo "## Zmienione pliki"
+            echo '```text'
+            git diff --stat "$BASE_REF"...HEAD
+            echo '```'
+            echo
+            echo "## Wynik testow (npm test)"
+            echo '```text'
+            npm test 2>&1 || true
+            echo '```'
+            echo
+            echo "## Wynik buildu (npm run build)"
+            echo '```text'
+            npm run build 2>&1 || true
+            echo '```'
+            echo
+            echo "## Pelny diff zmian"
+            echo '```diff'
+            git diff "$BASE_REF"...HEAD
+            echo '```'
+          } > audit-packet.md
+
+      - name: Upload audit-packet artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-packet-pr-${{ github.event.pull_request.number }}
+          path: audit-packet.md
+          retention-days: 14
