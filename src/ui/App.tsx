@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { describeFields, sourcesForVersion } from './fieldDescriptions'
-import { renderSymbolSvg, textKeys, type SymbolText, type RenderMode } from '../render/milsymbolRenderer'
+import { prepareSymbol, downloadSymbol, type PreparedSymbol } from '../export/exportSymbol'
+import { textKeys, type SymbolText, type RenderMode } from '../render/milsymbolRenderer'
 import { safeParseSidc, type SidcFields, type SidcParseResult } from '../core/sidcParser'
 import { changeField, choices, editable } from '../core/sidcBuilder'
 import { parseSymbolHash, symbolHash, textLimit } from '../core/symbolUrl'
@@ -80,8 +81,12 @@ export function Decoder({ code, result, lang, onCode, initialText }: {
   const standard = sources.has(preferred) ? preferred : standards.length === 1 ? standards[0] : ''
   const canEdit = sources.get(standard) === master
   const previewText = canEdit ? text : {}
-  const colorSvg = renderSymbolSvg(code, 'color', previewText)
-  const canShare = canEdit && Boolean(colorSvg)
+  const symbols = {
+    color: prepareSymbol(code, 'color', previewText),
+    monochrome: prepareSymbol(code, 'monochrome', previewText),
+  }
+  const active = symbols[mode]
+  const canShare = canEdit && Boolean(symbols.color)
   const descriptions = describeFields(fields, lang, standard, sources)
   const hash = symbolHash(code, text)
   const modes = ['color', 'monochrome'] as const
@@ -103,7 +108,7 @@ export function Decoder({ code, result, lang, onCode, initialText }: {
           </button>)}
       </div>
       {modes.map(key => {
-        const svg = key === 'color' ? colorSvg : renderSymbolSvg(code, key, previewText)
+        const svg = symbols[key]?.svg
         const print = key === 'monochrome' ? 'print:block' : 'print:hidden'
         return <div key={key} className={`${mode === key ? 'block' : 'hidden'} ${print}`}>
           {svg ? <img className="mx-auto h-36 w-full object-contain" alt={t.preview + ' · ' + t[key]}
@@ -111,6 +116,7 @@ export function Decoder({ code, result, lang, onCode, initialText }: {
             : <p role="status">{t.unavailable}</p>}
         </div>
       })}
+      {active && <ExportButtons key={active.svg} symbol={active} lang={lang} />}
       {canShare && <CopyLink key={hash} hash={hash} lang={lang} />}
     </section>
     <div className="grid min-w-0 gap-4">
@@ -183,6 +189,25 @@ function Builder({ fields, standard, lang, onCode, text, setText }: {
       </label>)}
     </div>
   </details>
+}
+
+function ExportButtons({ symbol, lang }: {
+  symbol: PreparedSymbol
+  lang: Language
+}) {
+  const t = languages[lang] ?? languages.en
+  const [failed, setFailed] = useState(false)
+  return <div className="mt-3 flex flex-wrap gap-2 text-sm print:hidden">
+    {(['svg', 'png'] as const).map(format =>
+      <button key={format} type="button" className="rounded border border-teal-800 px-2 py-1 text-teal-800"
+        onClick={() => {
+          setFailed(false)
+          downloadSymbol(symbol, format).catch(() => setFailed(true))
+        }}>
+        {format === 'svg' ? t.exportSvg : t.exportPng}
+      </button>)}
+    {failed && <p role="alert">{t.exportFailed}</p>}
+  </div>
 }
 
 function CopyLink({ hash, lang }: { hash: string, lang: Language }) {
