@@ -14,6 +14,8 @@ it('renders both SVG modes and distinguishes source labels from Polish dictionar
   const html = decode(sample)
   const images = [...html.matchAll(/src="data:image\/svg\+xml;charset=utf-8,([^"]+)"/g)]
   expect(images).toHaveLength(2)
+  expect(html).toContain(pl.exportSvg)
+  expect(html).toContain(pl.exportPng)
   expect(decodeURIComponent(images[0][1])).toContain('fill="rgb(')
   expect(decodeURIComponent(images[1][1])).toContain('stroke="black"')
   for (const text of ['MIL-STD-2525D', 'Armored/Mechanized/Tracked', pl.dictionaryPL,
@@ -34,6 +36,8 @@ it('retains the fields without an image for unsupported input', () => {
   expect(html).toContain(pl.fields.entity)
   expect(html).not.toContain('<img')
   expect(html).not.toContain(pl.copyLink)
+  expect(html).not.toContain(pl.exportSvg)
+  expect(html).not.toContain(pl.exportPng)
   expect(html).not.toContain('MIL-STD-2525D')
 })
 
@@ -61,6 +65,8 @@ it('hides the copy link when the renderer rejects an editable SIDC', () => {
     const html = decode(sample)
     expect(html).toContain(pl.unavailable)
     expect(html).not.toContain(pl.copyLink)
+    expect(html).not.toContain(pl.exportSvg)
+    expect(html).not.toContain(pl.exportPng)
   } finally {
     svg.mockRestore()
   }
