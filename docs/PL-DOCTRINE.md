@@ -27,7 +27,7 @@ W pierwszej kolejności uzupełniono jednostki lądowe i powtarzające się term
 | drop zone | Strefa zrzutu | DZ | `25/entities/1506` |
 | fire support area | Rejon wsparcia ogniowego | FSA | `25/entities/2410` |
 | fire support coordination line | Linia koordynacji wsparcia ogniowego | FSCL | `25/entities/2601` |
-|  | Izobata | — | `46/entities/120103` |
+| depth contour | Izobata | — | `46/entities/120103` |
 
 Skróty EW¹ i EW² w AAP-6 rozróżnia indeks znaczenia. W polu `short` oba mają postać EW. Dla obrony powietrznej i kontrwywiadu wybrano polskie skróty OP i KW. Synonim „krzywa głębokości” pochodzi z hasła *depth contour*.
 
