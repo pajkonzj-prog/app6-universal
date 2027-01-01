@@ -6,6 +6,21 @@ import pl from './locales/pl/ui.json'
 
 export default defineConfig({
   base: './',
+  build: {
+    rollupOptions: {
+      output: {
+        onlyExplicitManualChunks: true,
+        manualChunks(id) {
+          if (!id.includes('/node_modules/milsymbol/')) return
+          if (id.includes('/src/iconparts/ground.js')) return 'milsymbol-ground'
+          if (id.includes('/src/iconparts/')) return 'milsymbol-icons'
+          if (id.includes('/src/lettersidc') || id.includes('/src/numbersidc')) return 'milsymbol-sidc'
+          if (id.includes('/src/')) return 'milsymbol-core'
+          return 'milsymbol-sidc'
+        },
+      },
+    },
+  },
   plugins: [
     react(), tailwindcss(),
     VitePWA({
