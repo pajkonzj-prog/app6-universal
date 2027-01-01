@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { parseSidc } from './sidcParser'
+import { parseSidc, safeParseSidc } from './sidcParser'
 
 const sample = '10031000141211020000'
 
@@ -29,4 +29,20 @@ it.each(['A', ' ', '\n', '-', '０', '١'])('rejects %j', char => {
 it('rejects numeric input without coercion', () => {
   // @ts-expect-error callers in JavaScript can pass numbers
   expect(() => parseSidc(Number(sample))).toThrow(TypeError)
+})
+
+it('safeParseSidc returns the same fields as parseSidc', () => {
+  expect(safeParseSidc(sample)).toEqual({ ok: true, data: parseSidc(sample) })
+})
+
+it.each([null, undefined, Number(sample), {}, false])('safeParseSidc rejects non-string %j', value => {
+  expect(safeParseSidc(value)).toEqual({ ok: false, error: 'SIDC_TYPE' })
+})
+
+it.each(['', sample.slice(1), sample + 'X', '0'.repeat(30)])('safeParseSidc checks length first for %j', value => {
+  expect(safeParseSidc(value)).toEqual({ ok: false, error: 'SIDC_LENGTH' })
+})
+
+it.each(['X', ' ', '\n', '０', '١'])('safeParseSidc rejects %j at valid length', char => {
+  expect(safeParseSidc(sample.slice(0, -1) + char)).toEqual({ ok: false, error: 'SIDC_CHARACTERS' })
 })

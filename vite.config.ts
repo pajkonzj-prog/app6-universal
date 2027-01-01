@@ -16,6 +16,7 @@ export default defineConfig({
         theme_color: '#102538', background_color: '#f1f5f9',
         icons: [192, 512].map(size => ({
           src: 'icon-' + size + '.png', sizes: size + 'x' + size, type: 'image/png',
+          purpose: 'any maskable',
         })),
       },
       workbox: {

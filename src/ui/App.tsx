@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { parseSidc, type SidcFields } from '../core/sidcParser'
+import { safeParseSidc, type SidcFields } from '../core/sidcParser'
 import pl from '../../locales/pl/ui.json'
 import en from '../../locales/en/ui.json'
 
@@ -14,12 +14,8 @@ export function App() {
     document.documentElement.lang = lang
   }, [lang, t])
 
-  let fields: SidcFields | undefined
-  try {
-    fields = parseSidc(code)
-  } catch (error) {
-    if (!(error instanceof RangeError || error instanceof SyntaxError)) throw error
-  }
+  const result = safeParseSidc(code)
+  const fields = result.ok ? result.data : undefined
 
   return <main className="min-h-screen bg-slate-100 text-slate-900">
     <header className="bg-[#102538] text-white">
