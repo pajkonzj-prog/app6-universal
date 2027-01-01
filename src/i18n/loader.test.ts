@@ -69,3 +69,14 @@ it('covers every JMSML dictionary key at the recorded revision', () => {
     }
   }
 })
+
+it('keeps Polish terms, abbreviations and synonyms separate across sets', () => {
+  expect(polish.symbolSets['10'].entities['1103']).toEqual({
+    name: 'Współpraca cywilno-wojskowa', short: 'CIMIC', tags: [],
+  })
+  expect(searchSymbols(polish, 'krzywa glebokosci')).toContainEqual(
+    expect.objectContaining({ symbolSet: '46', section: 'entities', code: '120103' }),
+  )
+  expect(polish.symbolSets['10'].entities['1505'].name).toBe('Walka radioelektroniczna')
+  expect(polish.symbolSets['51'].modifiers1['16'].name).toBe('Wczesne ostrzeganie')
+})
