@@ -1,6 +1,8 @@
 {
   "brand": "APP-6 Universal",
   "title": "SIDC decoder",
+  "search": "Search symbols by name or synonym",
+  "noResults": "No results",
   "label": "SIDC",
   "hint": "Enter exactly 20 digits from 0 to 9.",
   "preview": "Symbol preview",
