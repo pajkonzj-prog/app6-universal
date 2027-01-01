@@ -16,7 +16,9 @@ it('fills missing entries without overwriting translations or mixing sectors', (
   expect(set.modifiers1['24']).toEqual(en.symbolSets['10'].modifiers1['24'])
   expect(set.modifiers1['10']).toEqual(pl.symbolSets['10'].modifiers1['10'])
   expect(set.modifiers2['10']).toEqual(pl.symbolSets['10'].modifiers2['10'])
-  expect(searchSymbols(polish, 'eod')).toMatchObject([{ symbolSet: '10', section: 'modifiers1', code: '24' }])
+  expect(searchSymbols(polish, 'eod')).toContainEqual(
+    expect.objectContaining({ symbolSet: '10', section: 'modifiers1', code: '24' }),
+  )
   expect(searchSymbols(loadDictionary('en'), 'piechota')).toEqual([])
 })
 
@@ -29,7 +31,9 @@ it.each([' czolg CIEZKI ', 'Czołg ciężki'.normalize('NFD'), 'pojazd gasienico
 )
 
 it('matches abbreviations and ignores blank queries', () => {
-  expect(searchSymbols(polish, 'c2')).toMatchObject([{ section: 'modifiers1', code: '10' }])
+  expect(searchSymbols(polish, 'c2')).toContainEqual(
+    expect.objectContaining({ symbolSet: '10', section: 'modifiers1', code: '10' }),
+  )
   expect(searchSymbols(polish, '   ')).toEqual([])
 })
 
@@ -53,3 +57,15 @@ for (const dictionary of [en, pl] as Dictionary[]) {
     }
   })
 }
+
+it('covers every JMSML dictionary key at the recorded revision', () => {
+  expect(en.meta.sourceSha).toBe(db.meta.sha)
+  const sets: Dictionary['symbolSets'] = en.symbolSets
+  expect(Object.keys(sets).sort()).toEqual(Object.keys(db.symbolSets).sort())
+  for (const [id, set] of Object.entries(sets)) {
+    for (const section of ['entities', 'modifiers1', 'modifiers2'] as const) {
+      const source: Record<string, Record<string, string>> = db[section]
+      expect(Object.keys(set[section]).sort()).toEqual(Object.keys(source[id]).sort())
+    }
+  }
+})

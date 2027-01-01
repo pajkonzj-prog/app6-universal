@@ -36,6 +36,7 @@ jobs:
           git -C "$RUNNER_TEMP/jmsml" sparse-checkout set schema instance
       - name: Generate dictionary
         run: node scripts/parse-jmsml.mjs "$RUNNER_TEMP/jmsml" scripts/jmsml.json
+      - run: npm run generate:en
       - name: Validate saved JSON against XML and SIDC reference
         run: |
           node scripts/parse-jmsml.mjs "$RUNNER_TEMP/jmsml" scripts/jmsml.json --validate
@@ -44,7 +45,9 @@ jobs:
         with:
           base: main
           branch: auto/sync-jmsml
-          add-paths: src/data/symbols-master.json
+          add-paths: |
+            src/data/symbols-master.json
+            locales/en/symbols.json
           commit-message: 'chore(data): synchronizacja słownika Esri JMSML'
           title: 'Aktualizacja słownika MIL-STD-2525D z Esri JMSML'
           body: 'Sprawdź SHA źródła w meta oraz zmiany kodów i etykiet przed scaleniem.'

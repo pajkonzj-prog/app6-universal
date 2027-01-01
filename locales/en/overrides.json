@@ -1,0 +1,30 @@
+{
+  "meta": { "schemaVersion": 1, "language": "en", "standard": "MIL-STD-2525D", "sidcVersion": "10" },
+  "symbolSets": {
+    "10": {
+      "entities": {
+        "1211": { "name": "Infantry", "short": "INF", "tags": ["foot soldiers"] },
+        "121102": { "name": "Armored/Mechanized/Tracked Infantry", "short": "MECH INF", "tags": ["mechanized infantry"] },
+        "121104": { "name": "Motorized Infantry", "short": "MOT INF", "tags": ["motorised infantry"] }
+      },
+      "modifiers1": {
+        "10": { "name": "Command and Control", "short": "C2", "tags": ["command"] },
+        "24": { "name": "Explosive Ordnance Disposal", "short": "EOD", "tags": ["bomb disposal"] }
+      },
+      "modifiers2": {
+        "10": { "name": "Demolition", "short": "DEM", "tags": ["demolitions"] },
+        "15": { "name": "Heavy", "short": "HVY", "tags": [] }
+      }
+    },
+    "15": {
+      "entities": {
+        "1202": { "name": "Tank", "short": "TK", "tags": ["armour"] },
+        "120203": { "name": "Heavy Tank", "short": "HVY TK", "tags": ["armor"] }
+      },
+      "modifiers1": {
+        "02": { "name": "Chemical", "short": "CHEM", "tags": [] }
+      },
+      "modifiers2": {}
+    }
+  }
+}
