@@ -9,6 +9,7 @@
     "generate:en": "node scripts/generate-en.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "report:coverage": "node scripts/report-coverage.mjs",
     "test": "vitest run"
   },
   "dependencies": {
