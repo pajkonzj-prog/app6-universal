@@ -8,6 +8,14 @@ function lookup<T>(table: Record<string, T>, key: string, field: string): T {
   return table[key]
 }
 
+it('includes MIL-STD-2525D in the imported standards', () => {
+  expect(db.meta.standards).toContain('MIL-STD-2525D')
+})
+
+it('has exactly one specialSubtypes key per symbol set', () => {
+  expect(Object.keys(db.specialSubtypes).sort()).toEqual(Object.keys(db.symbolSets).sort())
+})
+
 const samples = reference.match(/\b[0-9]{20}\b/g) ?? []
 it('includes the documented mechanized infantry example', () => {
   expect(samples).toContain('10031000141211020000')

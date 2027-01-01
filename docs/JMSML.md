@@ -36,6 +36,12 @@ npm test
 
 Tryb --validate ponownie sprawdza XML, czyta zapisany JSON i porównuje całość z projekcją źródła. Generowanie zastępuje plik atomowo. Workflow może otworzyć PR, jeśli ustawienia repozytorium pozwalają GitHub Actions tworzyć PR.
 
+## Aktualizacja skrótów XSD
+
+1. W czystej kopii Esri z pełną historią porównaj commit z pola `meta.sha` w `src/data/symbols-master.json` z wybranym commitem poleceniem `git diff <stary-SHA> <nowy-SHA> -- schema/`. Sprawdź zgodność zmian z parserem oraz wszystkie odwołania XSD. Wstrzymaj aktualizację, jeśli schemat odwołuje się do plików spoza listy `SCHEMAS`.
+2. W katalogu Esri wykonaj `git switch --detach <nowy-SHA>` i sprawdź, czy `git status --porcelain` nic nie zwraca. Oblicz skróty poleceniem `sha256sum schema/base.xsd schema/core.xsd schema/symbolSet.xsd`.
+3. W `SCHEMAS` w `scripts/jmsml_xml.py` podmień tylko skróty zatwierdzonych zmian. Zachowaj kontrolę SHA-256. Na tym samym źródle powtórz import, walidację z `--validate` i testy opisane wyżej. Przed wysłaniem PR przejrzyj różnice w `src/data/symbols-master.json`.
+
 ## Klucze słownika
 
 - entities[ss] zachowuje 144 encje, 935 typów i 1004 podtypy pod kluczami o długości 2, 4 i 6 cyfr. Klucze powstają przez konkatenację kodów przodków bez dopisywania zer. Cztery specjalne podtypy są osobno w specialSubtypes[ss].
