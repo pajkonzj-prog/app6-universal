@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SymbolSearch } from './SymbolSearch'
 import { describeFields, sourcesForVersion } from './fieldDescriptions'
 import { prepareSymbol, downloadSymbol, type PreparedSymbol } from '../export/exportSymbol'
 import { textKeys, type SymbolText, type RenderMode } from '../render/milsymbolRenderer'
@@ -11,8 +12,10 @@ import en from '../../locales/en/ui.json'
 
 const languages = { pl, en }
 
+const defaultCode = '10031000141211020000'
+
 export function App() {
-  const [lang, setLang] = useState<'pl' | 'en'>('pl')
+  const [lang, setLang] = useState<Language>('pl')
   const [hash, setHash] = useState(() => globalThis.location?.hash ?? '')
   useEffect(() => {
     const restore = () => setHash(window.location.hash)
@@ -30,7 +33,7 @@ function Editor({ hash, lang, setLang }: {
   setLang: (lang: Language) => void
 }) {
   const [initial] = useState(() => parseSymbolHash(hash))
-  const [code, setCode] = useState(initial?.sidc ?? '10031000141211020000')
+  const [code, setCode] = useState(initial?.sidc ?? defaultCode)
   const t = languages[lang] ?? languages.en
   useEffect(() => {
     document.title = t.brand
@@ -43,7 +46,7 @@ function Editor({ hash, lang, setLang }: {
     <header className="bg-[#102538] text-white">
       <div className="mx-auto flex max-w-4xl items-center gap-2 p-5">
         <strong className="mr-auto">{t.brand}</strong>
-        {(['pl', 'en'] as const).map(key =>
+        {(Object.keys(languages) as Language[]).map(key =>
           <button key={key} aria-pressed={lang === key} onClick={() => setLang(key)}
             className="rounded px-3 py-2 aria-pressed:bg-teal-300 aria-pressed:text-slate-950">
             {key.toUpperCase()}
@@ -52,6 +55,7 @@ function Editor({ hash, lang, setLang }: {
     </header>
     <section className="mx-auto max-w-4xl p-5">
       <h1 className="my-6 text-3xl font-semibold">{t.title}</h1>
+      <SymbolSearch lang={lang} labels={t} code={code} defaultCode={defaultCode} onCode={setCode} />
       <label className="text-sm font-semibold">{t.label}
         <input value={code} onChange={event => setCode(event.target.value)}
           aria-invalid={!result.ok} autoComplete="off" inputMode="numeric"

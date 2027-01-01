@@ -1,3 +1,6 @@
+import { selectMatch } from './SymbolSearch'
+import { loadDictionary, searchSymbols } from '../i18n/loader'
+import { parseSidc } from '../core/sidcParser'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ms from 'milsymbol'
 import { expect, it, vi } from 'vitest'
@@ -70,4 +73,31 @@ it('hides the copy link when the renderer rejects an editable SIDC', () => {
   } finally {
     svg.mockRestore()
   }
+})
+
+it.each([
+  ['pl', 'ZMOTORYZ', '10', '121104'],
+  ['en', 'FOOT soldiers', '10', '1211'],
+  ['pl', 'zolnierze piesi', '10', '1211'],
+  ['pl', 'CZOLG CIEZKI', '15', '120203'],
+  ['en', 'armour', '15', '1202'],
+])('selects a dictionary match for %s / %s', (lang, query, symbolSet, path) => {
+  const matches = searchSymbols(loadDictionary(lang), query)
+  expect(matches).toHaveLength(1)
+  const fields = parseSidc(selectMatch(parseSidc(sample), matches[0])!)
+  expect(fields.symbolSet).toBe(symbolSet)
+  expect(fields.entity + fields.entityType + fields.entitySubtype).toBe(path.padEnd(6, '0'))
+  expect(fields.standardIdentity).toBe(parseSidc(sample).standardIdentity)
+})
+
+it('applies only modifiers belonging to the active set', () => {
+  const dictionary = loadDictionary('pl')
+  const fields = parseSidc(sample)
+  const [local] = searchSymbols(dictionary, 'dowodztwo')
+  expect(parseSidc(selectMatch(fields, local)!)).toEqual({ ...fields, modifier1: local.code })
+  expect(selectMatch(fields, searchSymbols(dictionary, 'chemiczny')[0])).toBeNull()
+})
+
+it('returns no matches for a missing term', () => {
+  expect(searchSymbols(loadDictionary('pl'), 'xyz987')).toEqual([])
 })
