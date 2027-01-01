@@ -32,17 +32,29 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_BRANCH: ${{ github.head_ref }}
+        shell: bash
         run: |
+          range="$BASE_REF...HEAD"
+          # Check both sides of renames, including moves into docs/ or .github/.
+          if git diff --quiet --no-renames "$range" -- . ':!.github/**' ':!docs/**'; then
+            mode=light
+          else
+            status=$?
+            if (( status != 1 )); then exit "$status"; fi
+            mode=code
+          fi
+
           {
             echo "# AUDIT PACKET — PR #$PR_NUMBER: $PR_TITLE"
             echo
-            echo "- Branch: \`$HEAD_BRANCH\` -> \`${{ github.base_ref }}\`"
+            echo "- Branch: \`$HEAD_BRANCH\` -> \`$GITHUB_BASE_REF\`"
             echo "- PR head: \`$HEAD_SHA\`"
             echo "- Test merge: \`$(git rev-parse HEAD)\`"
+            echo "- Tryb: \`$mode\`"
             echo
             echo "## Zmienione pliki"
             echo '```text'
-            git diff --stat "$BASE_REF"...HEAD
+            git diff --stat "$range"
             echo '```'
             echo
             echo "## Wynik testow (npm test)"
@@ -54,11 +66,25 @@ jobs:
             echo '```text'
             npm run build 2>&1 || true
             echo '```'
-            echo
-            echo "## Pelny diff zmian"
-            echo '```diff'
-            git diff "$BASE_REF"...HEAD
-            echo '```'
+            if [[ "$mode" == code ]]; then
+              echo
+              echo "## Pelny diff zmian"
+              echo '> Pominięto pliki lock, dist/ i wygenerowany słownik symbols-master.json.'
+              echo '```diff'
+              # Drain the entire pipe to avoid SIGPIPE under pipefail.
+              git diff --no-renames "$range" -- . \
+                ':!*.lock' ':!package-lock.json' ':!npm-shrinkwrap.json' ':!pnpm-lock.yaml' \
+                ':!dist/**' ':!src/data/symbols-master.json' |
+                awk -v limit=400 -v maxChars=60000 '
+                  BEGIN { budget = maxChars }
+                  NR > limit || length($0) + 1 > budget { truncated = 1 }
+                  !truncated { print; budget -= length($0) + 1 }
+                  END {
+                    print "```"
+                    if (truncated)
+                      print "> Diff skrócony. Limit " limit " linii lub " maxChars " znaków. Pełny diff w PR."
+                  }'
+            fi
           } > audit-packet.md
 
       - name: Upload audit-packet artifact
