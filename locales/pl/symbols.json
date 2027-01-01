@@ -1,0 +1,29 @@
+{
+  "meta": { "schemaVersion": 1, "language": "pl", "standard": "MIL-STD-2525D", "sidcVersion": "10" },
+  "symbolSets": {
+    "10": {
+      "entities": {
+        "1211": { "name": "Piechota", "short": "piech.", "tags": ["żołnierze piesi"] },
+        "121102": { "name": "Piechota zmechanizowana", "short": "pzmech", "tags": ["zmech"] },
+        "121104": { "name": "Piechota zmotoryzowana", "short": "pzmot", "tags": ["zmot"] }
+      },
+      "modifiers1": {
+        "10": { "name": "Dowodzenie i kierowanie", "short": "C2", "tags": ["dowództwo"] }
+      },
+      "modifiers2": {
+        "10": { "name": "Niszczenie", "short": "", "tags": ["wyburzanie"] },
+        "15": { "name": "Ciężki", "short": "cięż.", "tags": [] }
+      }
+    },
+    "15": {
+      "entities": {
+        "1202": { "name": "Czołg", "short": "cz", "tags": ["pancerny"] },
+        "120203": { "name": "Czołg ciężki", "short": "", "tags": ["pojazd gąsienicowy"] }
+      },
+      "modifiers1": {
+        "02": { "name": "Chemiczny", "short": "chem.", "tags": [] }
+      },
+      "modifiers2": {}
+    }
+  }
+}

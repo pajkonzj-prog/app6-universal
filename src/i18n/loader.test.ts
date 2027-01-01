@@ -1,0 +1,55 @@
+import { expect, it } from 'vitest'
+import en from '../../locales/en/symbols.json'
+import pl from '../../locales/pl/symbols.json'
+import db from '../data/symbols-master.json'
+import { loadDictionary, searchSymbols, type Dictionary } from './loader'
+
+const polish = loadDictionary(' PL-pl ')
+
+it('falls back to English for unsupported locales', () => {
+  expect(loadDictionary('fr-CA')).toEqual(en)
+  expect(loadDictionary('constructor')).toEqual(en)
+})
+
+it('fills missing entries without overwriting translations or mixing sectors', () => {
+  const set = polish.symbolSets['10']
+  expect(set.modifiers1['24']).toEqual(en.symbolSets['10'].modifiers1['24'])
+  expect(set.modifiers1['10']).toEqual(pl.symbolSets['10'].modifiers1['10'])
+  expect(set.modifiers2['10']).toEqual(pl.symbolSets['10'].modifiers2['10'])
+  expect(searchSymbols(polish, 'eod')).toMatchObject([{ symbolSet: '10', section: 'modifiers1', code: '24' }])
+  expect(searchSymbols(loadDictionary('en'), 'piechota')).toEqual([])
+})
+
+it.each([' czolg CIEZKI ', 'Czołg ciężki'.normalize('NFD'), 'pojazd gasienicowy'])(
+  'matches names and tags without changing display text for %s', query => {
+    expect(searchSymbols(polish, query)).toMatchObject([
+      { symbolSet: '15', section: 'entities', code: '120203', entry: { name: 'Czołg ciężki' } },
+    ])
+  },
+)
+
+it('matches abbreviations and ignores blank queries', () => {
+  expect(searchSymbols(polish, 'c2')).toMatchObject([{ section: 'modifiers1', code: '10' }])
+  expect(searchSymbols(polish, '   ')).toEqual([])
+})
+
+for (const dictionary of [en, pl] as Dictionary[]) {
+  it('checks dictionary keys and metadata against JMSML for ' + dictionary.meta.language, () => {
+    expect(dictionary.meta).toMatchObject({ schemaVersion: 1, standard: en.meta.standard, sidcVersion: en.meta.sidcVersion })
+    expect(db.meta.standards).toContain(dictionary.meta.standard)
+    expect(db.versions).toHaveProperty(dictionary.meta.sidcVersion)
+    for (const [id, set] of Object.entries(dictionary.symbolSets)) {
+      expect(db.symbolSets).toHaveProperty(id)
+      for (const section of ['entities', 'modifiers1', 'modifiers2'] as const) {
+        const source: Record<string, Record<string, string>> = db[section]
+        for (const [code, entry] of Object.entries(set[section])) {
+          expect(code).toMatch(section === 'entities' ? /^(?:\d{2}){1,3}$/ : /^\d{2}$/)
+          expect(source[id]).toHaveProperty(code)
+          expect(entry.name.trim()).not.toBe('')
+          expect(entry.short).toBeTypeOf('string')
+          expect(entry.tags.every(tag => typeof tag === 'string')).toBe(true)
+        }
+      }
+    }
+  })
+}
