@@ -1,10 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import pl from '../../locales/pl/ui.json'
+import { safeParseSidc } from '../core/sidcParser'
 import { Decoder } from './App'
 
 const sample = '10031000141211020000'
-const decode = (code: string) => renderToStaticMarkup(<Decoder code={code} lang="pl" />)
+const decode = (code: string) => renderToStaticMarkup(
+  <Decoder code={code} result={safeParseSidc(code)} lang="pl" />
+)
 
 it('renders both SVG modes and distinguishes source labels from Polish dictionary entries', () => {
   const html = decode(sample)
@@ -21,7 +24,7 @@ it('renders both SVG modes and distinguishes source labels from Polish dictionar
 it('marks a missing PL modifier as English', () => {
   const html = decode(sample.slice(0, 16) + '24' + sample.slice(18))
   expect(html).toContain(pl.dictionaryEN)
-  expect(html).toContain('bomb disposal')
+  expect(html).toContain('<span lang="en">bomb disposal</span>')
 })
 
 it('retains the fields without an image for unsupported input', () => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { describeFields, standard } from './fieldDescriptions'
 import { renderSymbolSvg, type RenderMode } from '../render/milsymbolRenderer'
-import { safeParseSidc, type SidcFields } from '../core/sidcParser'
+import { safeParseSidc, type SidcFields, type SidcParseResult } from '../core/sidcParser'
 import pl from '../../locales/pl/ui.json'
 import en from '../../locales/en/ui.json'
 
@@ -10,13 +10,13 @@ const languages = { pl, en }
 export function App() {
   const [lang, setLang] = useState<'pl' | 'en'>('pl')
   const [code, setCode] = useState('10031000141211020000')
-  const t = languages[lang]
+  const t = languages[lang] ?? languages.en
   useEffect(() => {
     document.title = t.brand
     document.documentElement.lang = lang
   }, [lang, t])
 
-  const valid = safeParseSidc(code).ok
+  const result = safeParseSidc(code)
 
   return <main className="min-h-screen bg-slate-100 text-slate-900">
     <header className="bg-[#102538] text-white">
@@ -33,18 +33,21 @@ export function App() {
       <h1 className="my-6 text-3xl font-semibold">{t.title}</h1>
       <label className="text-sm font-semibold">{t.label}
         <input value={code} onChange={event => setCode(event.target.value)}
-          aria-invalid={!valid} autoComplete="off" inputMode="numeric"
+          aria-invalid={!result.ok} autoComplete="off" inputMode="numeric"
           className="mt-2 block w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-lg tracking-wide focus:outline-teal-600 sm:text-2xl" />
       </label>
-      <Decoder code={code} lang={lang} />
+      <Decoder code={code} result={result} lang={lang} />
     </section>
   </main>
 }
 
-export function Decoder({ code, lang }: { code: string, lang: keyof typeof languages }) {
+export function Decoder({ code, result, lang }: {
+  code: string
+  result: SidcParseResult
+  lang: keyof typeof languages
+}) {
   const [mode, setMode] = useState<RenderMode>('color')
-  const t = languages[lang]
-  const result = safeParseSidc(code)
+  const t = languages[lang] ?? languages.en
   if (!result.ok) return <p role="alert" className="mt-3 text-red-800">{t.hint}</p>
 
   const fields = result.data

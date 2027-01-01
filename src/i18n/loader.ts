@@ -70,7 +70,7 @@ export function lookupSymbol(locale: string, standard: string, version: string,
   for (const key of new Set([language, 'en'])) {
     const dictionary = dictionaries.get(key)
     if (dictionary?.meta.standard !== standard || dictionary.meta.sidcVersion !== version) continue
-    const entry = dictionary.symbolSets[set]?.[section][code]
+    const entry = dictionary.symbolSets[set]?.[section]?.[code]
     if (entry) return { language: dictionary.meta.language, entry }
   }
 }
