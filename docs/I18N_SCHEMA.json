@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "lang": "pl",
+    "nato_country_code": "POL",
+    "native_name": "Polski",
+    "standard_ref": "APP-6(D) / NO-02-A080",
+    "version": "1.0.0"
+  },
+  "identities": {
+    "3": { "name": "Własne", "short": "WŁ", "tags": ["swój", "sojusznik", "friend", "niebieski"] },
+    "6": { "name": "Przeciwnik", "short": "PRZ", "tags": ["wróg", "hostile", "czerwony", "opfor"] },
+    "4": { "name": "Neutralne", "short": "NEU", "tags": ["neutral", "zielony"] },
+    "1": { "name": "Nieznane", "short": "NZN", "tags": ["unknown", "żółty"] }
+  },
+  "echelons": {
+    "11": { "name": "Zespół / Załoga", "short": "zesp.", "tags": ["sekcja", "team", "crew"] },
+    "12": { "name": "Drużyna", "short": "dr", "tags": ["squad"] },
+    "14": { "name": "Pluton", "short": "pl", "tags": ["platoon"] },
+    "15": { "name": "Kompania", "short": "k", "tags": ["company", "bateria", "szwadron"] },
+    "16": { "name": "Batalion", "short": "b", "tags": ["battalion", "dywizjon"] },
+    "18": { "name": "Brygada", "short": "B", "tags": ["brigade", "bot"] }
+  },
+  "entities": {
+    "10_121100": {
+      "name": "Piechota",
+      "short": "piech.",
+      "tags": ["infantry", "strzelcy", "lekka piechota", "krzyż"]
+    },
+    "10_121102": {
+      "name": "Piechota zmechanizowana",
+      "short": "zmech.",
+      "tags": ["mechanized", "bwp", "rosomak", "borsuk", "kto"]
+    },
+    "10_120500": {
+      "name": "Wojska pancerne",
+      "short": "panc.",
+      "tags": ["armor", "czołgi", "abrams", "leopard", "k2"]
+    },
+    "10_121100_m1_02": {
+      "name": "Strzelcy wyborowi / Snajperzy",
+      "short": "snajp.",
+      "tags": ["sniper", "wyborowy", "sekcja snajperów"]
+    },
+    "10_120800": {
+      "name": "Bezzałogowe Statki Powietrzne (BSP)",
+      "short": "BSP",
+      "tags": ["dron", "uav", "uas", "fpv", "rozpoznanie powietrzne"]
+    }
+  }
+}

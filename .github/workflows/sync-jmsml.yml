@@ -1,0 +1,44 @@
+name: Auto-Sync NATO APP-6 (JMSML)
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-symbology:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repozytorium
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Pobranie najnowszego JMSML (Esri)
+        run: |
+          git clone --depth 1 https://github.com/Esri/joint-military-symbology-xml.git tmp-jmsml
+
+      - name: Parsowanie XML do bazy JSON
+        run: |
+          npm ci
+          node scripts/parse-jmsml.mjs ./tmp-jmsml ./src/data/symbols-master.json
+          rm -rf tmp-jmsml
+
+      - name: Utworzenie Pull Requesta jeśli są zmiany
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'chore(data): automatyczna aktualizacja bazy symboli z JMSML'
+          title: 'Automatyczna aktualizacja standardu NATO APP-6 (JMSML)'
+          body: |
+            Wykryto zmiany w oficjalnym repozytorium Esri JMSML.
+            Zaktualizowano `src/data/symbols-master.json`.
+            Sprawdź zmiany i zatwierdź PR, aby zaktualizować aplikację PWA.
+          branch: auto/sync-jmsml
