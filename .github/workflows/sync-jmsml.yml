@@ -1,8 +1,9 @@
 name: Auto-Sync NATO APP-6 (JMSML)
 
 on:
-  schedule:
-    - cron: '0 4 * * 1'
+  # Cron włączymy ponownie w feat/jmsml-parser po dodaniu scripts/parse-jmsml.mjs.
+  # schedule:
+  #   - cron: '0 4 * * 1'
   workflow_dispatch:
 
 permissions:

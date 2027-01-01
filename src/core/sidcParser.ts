@@ -1,9 +1,4 @@
-/** Structural validation only. See docs/SIDC_REFERENCE.md, positions 1–20. */
-export function parseSidc(code: string) {
-  if (typeof code !== 'string') throw new TypeError('SIDC_TYPE')
-  if (code.length !== 20) throw new RangeError('SIDC_LENGTH')
-  if (/[^0-9]/.test(code)) throw new SyntaxError('SIDC_CHARACTERS')
-
+function splitFields(code: string) {
   return {
     version: code.slice(0, 2),
     context: code.slice(2, 3),
@@ -20,4 +15,27 @@ export function parseSidc(code: string) {
   }
 }
 
-export type SidcFields = ReturnType<typeof parseSidc>
+export type SidcFields = ReturnType<typeof splitFields>
+
+export type SidcParseResult =
+  | { ok: true, data: SidcFields }
+  | { ok: false, error: 'SIDC_TYPE' | 'SIDC_LENGTH' | 'SIDC_CHARACTERS' }
+
+/** Structural validation only. See docs/SIDC_REFERENCE.md, positions 1–20. */
+export function safeParseSidc(code: unknown): SidcParseResult {
+  if (typeof code !== 'string') return { ok: false, error: 'SIDC_TYPE' }
+  if (code.length !== 20) return { ok: false, error: 'SIDC_LENGTH' }
+  if (/[^0-9]/.test(code)) return { ok: false, error: 'SIDC_CHARACTERS' }
+  return { ok: true, data: splitFields(code) }
+}
+
+export function parseSidc(code: string): SidcFields {
+  const result = safeParseSidc(code)
+  if (result.ok) return result.data
+
+  switch (result.error) {
+    case 'SIDC_TYPE': throw new TypeError(result.error)
+    case 'SIDC_LENGTH': throw new RangeError(result.error)
+    case 'SIDC_CHARACTERS': throw new SyntaxError(result.error)
+  }
+}
