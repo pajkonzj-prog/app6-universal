@@ -1,4 +1,17 @@
 {
+  "quiz": {
+    "title": "Quiz · Landstreitkräfte",
+    "loading": "Quiz wird geladen…",
+    "question": "Frage",
+    "score": "Punkte",
+    "prompt": "Was bedeutet dieses Zeichen?",
+    "correct": "Richtig!",
+    "incorrect": "Die richtige Antwort lautet",
+    "next": "Nächste Frage",
+    "result": "Ergebnis",
+    "retry": "Fehler wiederholen",
+    "restart": "Neue Runde"
+  },
   "converter": {
     "title": "SIDC-Konverter · 2525C ↔ 2525D",
     "scope": "Ausgewählte Landeinheiten. Nur eindeutige Paare mit Status P oder A und der Endung --- im 2525C-Code werden unterstützt.",

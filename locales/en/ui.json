@@ -1,4 +1,17 @@
 {
+  "quiz": {
+    "title": "Quiz · Land units",
+    "loading": "Loading quiz…",
+    "question": "Question",
+    "score": "Points",
+    "prompt": "What does this symbol mean?",
+    "correct": "Correct!",
+    "incorrect": "The correct answer is",
+    "next": "Next question",
+    "result": "Score",
+    "retry": "Review mistakes",
+    "restart": "New round"
+  },
   "converter": {
     "title": "SIDC converter · 2525C ↔ 2525D",
     "scope": "Selected land units. Only unambiguous pairs with status P or A and a 2525C code ending in --- are supported.",

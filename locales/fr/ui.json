@@ -1,4 +1,17 @@
 {
+  "quiz": {
+    "title": "Quiz · Unités terrestres",
+    "loading": "Chargement du quiz…",
+    "question": "Question",
+    "score": "Points",
+    "prompt": "Que signifie ce symbole ?",
+    "correct": "Bravo !",
+    "incorrect": "La bonne réponse est",
+    "next": "Question suivante",
+    "result": "Résultat",
+    "retry": "Revoir les erreurs",
+    "restart": "Nouvelle série"
+  },
   "converter": {
     "title": "Convertisseur SIDC · 2525C ↔ 2525D",
     "scope": "Certaines unités terrestres uniquement. Seules les correspondances uniques avec le statut P ou A et le suffixe --- en 2525C sont prises en charge.",
