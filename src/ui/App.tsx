@@ -1,3 +1,4 @@
+import { DrawingEditor } from './DrawingEditor'
 import { VisualIdentifier } from './VisualIdentifier'
 import { useEffect, useState } from 'react'
 import { SymbolSearch } from './SymbolSearch'
@@ -58,6 +59,7 @@ function Editor({ hash, lang, setLang }: {
       <h1 className="my-6 text-3xl font-semibold">{t.title}</h1>
       <SymbolSearch lang={lang} labels={t} code={code} defaultCode={defaultCode} onCode={setCode} />
       <VisualIdentifier lang={lang} labels={t} defaultCode={defaultCode} onCode={setCode} />
+      <DrawingEditor lang={lang} labels={t.drawing} />
       <label className="text-sm font-semibold">{t.label}
         <input value={code} onChange={event => setCode(event.target.value)}
           aria-invalid={!result.ok} autoComplete="off" inputMode="numeric"

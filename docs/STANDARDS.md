@@ -46,4 +46,16 @@ kształtu. Po zmianie danych porównaj wiersze raportu przed aktualizacją testu
 [Test renderowania](../scripts/report-multipoint.test.ts) obejmuje tylko granicę
 (klucz JMSML 1101). RenderSymbol2D zwraca linię GeoJSON MultiLineString
 z trzema zadanymi wierzchołkami. Pozostałe wpisy sprawdzono na poziomie metadanych.
-Biblioteka jest zależnością deweloperską. Nie trafia do PWA ani pamięci podręcznej SW.
+
+
+## Edytor na siatce umownej
+
+[Edytor](../src/ui/DrawingEditor.tsx) obsługuje granicę (1101) i obszar działań (1201)
+z zestawu 25, przy tych samych ustawieniach SIDC co raport. Każdy szkic ma do 64 punktów.
+Siatka 800 × 500 jest lokalna. [Renderer](../src/render/multipoint.ts) przelicza ją
+na syntetyczny zakres GeoJSON. Współrzędne nie wskazują położenia na mapie.
+Szkice pozostają w pamięci komponentu, poza linkiem i eksportem znaku punktowego.
+
+Service Worker buforuje plik silnika przy instalacji lub aktualizacji PWA.
+Edytor uruchamia go w oddzielnym Web Workerze dopiero po otwarciu.
+Po zamknięciu edytora worker kończy pracę. Po odświeżeniu szkice znikają.
