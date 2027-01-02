@@ -1,4 +1,20 @@
 {
+  "converter": {
+    "title": "SIDC-Konverter · 2525C ↔ 2525D",
+    "scope": "Ausgewählte Landeinheiten. Nur eindeutige Paare mit Status P oder A und der Endung --- im 2525C-Code werden unterstützt.",
+    "input": "Ausgangscode (15 Zeichen oder 20 Ziffern)",
+    "current": "Aus Decoder übernehmen",
+    "apply": "Im Decoder verwenden",
+    "copy": "Code kopieren",
+    "copied": "Code kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen. Code manuell auswählen.",
+    "format": "15 Buchstaben, Ziffern oder Bindestriche oder 20 Ziffern eingeben.",
+    "unsupported": "Keine eindeutige Zuordnung im unterstützten Bereich.",
+    "tail": "Die Daten an den Stellen 13–15 können nicht übernommen werden. Konvertierung abgebrochen.",
+    "loading": "Konverter wird geladen…",
+    "c": "MIL-STD-2525C",
+    "d": "MIL-STD-2525D"
+  },
   "mapExport": {
     "title": "Karte exportieren",
     "scope": "Gesamte Karte mit bestätigten Objekten auf sichtbaren Ebenen.",

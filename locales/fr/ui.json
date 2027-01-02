@@ -1,4 +1,20 @@
 {
+  "converter": {
+    "title": "Convertisseur SIDC · 2525C ↔ 2525D",
+    "scope": "Certaines unités terrestres uniquement. Seules les correspondances uniques avec le statut P ou A et le suffixe --- en 2525C sont prises en charge.",
+    "input": "Code source (15 caractères ou 20 chiffres)",
+    "current": "Reprendre le code du décodeur",
+    "apply": "Utiliser dans le décodeur",
+    "copy": "Copier le code",
+    "copied": "Code copié",
+    "copyFailed": "Échec de la copie. Sélectionnez le code manuellement.",
+    "format": "Saisissez 15 lettres, chiffres ou traits d’union, ou 20 chiffres.",
+    "unsupported": "Aucune correspondance unique dans le périmètre pris en charge.",
+    "tail": "Les données aux positions 13 à 15 ne peuvent pas être conservées. Conversion interrompue.",
+    "loading": "Chargement du convertisseur…",
+    "c": "MIL-STD-2525C",
+    "d": "MIL-STD-2525D"
+  },
   "mapExport": {
     "title": "Exporter la carte",
     "scope": "Carte entière avec les objets validés des calques visibles.",

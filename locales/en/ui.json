@@ -1,4 +1,20 @@
 {
+  "converter": {
+    "title": "SIDC converter · 2525C ↔ 2525D",
+    "scope": "Selected land units. Only unambiguous pairs with status P or A and a 2525C code ending in --- are supported.",
+    "input": "Source SIDC (15 characters or 20 digits)",
+    "current": "Use current SIDC",
+    "apply": "Apply to decoder",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "copyFailed": "Copy failed. Select the code manually.",
+    "format": "Enter 15 letters, digits or hyphens, or 20 digits.",
+    "unsupported": "No unique mapping within the supported range.",
+    "tail": "Positions 13–15 contain data that cannot be preserved. Conversion stopped.",
+    "loading": "Loading converter…",
+    "c": "MIL-STD-2525C",
+    "d": "MIL-STD-2525D"
+  },
   "mapExport": {
     "title": "Export map",
     "scope": "Entire map with confirmed objects on visible layers.",
