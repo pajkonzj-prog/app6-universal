@@ -14,12 +14,12 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@armyc2.c5isr.renderer/mil-sym-ts-web": "2.11.3",
     "milsymbol": "^3.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@armyc2.c5isr.renderer/mil-sym-ts-web": "2.11.3",
     "@tailwindcss/vite": "^4.1.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

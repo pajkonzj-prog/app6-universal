@@ -1,6 +1,21 @@
 {
   "brand": "APP-6 Universal",
   "title": "SIDC decoder",
+  "drawing": {
+    "title": "Multipoint graphics",
+    "line": "Line",
+    "area": "Area",
+    "hint": "Tap the grid to add a point. Drag a point to reshape the drawing.",
+    "note": "Schematic grid · refreshing clears the sketch",
+    "undo": "Remove last point",
+    "clear": "Clear",
+    "count": "Points",
+    "needLine": "Add at least 2 points.",
+    "needArea": "Add at least 3 points.",
+    "busy": "Drawing…",
+    "invalid": "Check the points. The graphic could not be drawn.",
+    "unavailable": "Renderer unavailable. Reopen the editor."
+  },
   "visual": "Visual identifier",
   "visualHint": "Compare symbols with the map. Selecting a thumbnail replaces the entire SIDC. Previews use the sample symbol settings without text labels.",
   "previous": "Previous",
