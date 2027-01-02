@@ -19,7 +19,7 @@ it('fills missing entries without overwriting translations or mixing sectors', (
   expect(searchSymbols(polish, 'eod')).toContainEqual(
     expect.objectContaining({ symbolSet: '10', section: 'modifiers1', code: '24' }),
   )
-  expect(searchSymbols(loadDictionary('en'), 'piechota')).toEqual([])
+  expect(searchSymbols(loadDictionary('en'), 'piechota')[0].entry).toEqual(en.symbolSets['10'].entities['1211'])
 })
 
 it.each([' czolg CIEZKI ', 'Czołg ciężki'.normalize('NFD'), 'pojazd gasienicowy'])(
@@ -79,4 +79,28 @@ it('keeps Polish terms, abbreviations and synonyms separate across sets', () => 
   )
   expect(polish.symbolSets['10'].entities['1505'].name).toBe('Walka radioelektroniczna')
   expect(polish.symbolSets['51'].modifiers1['16'].name).toBe('Wczesne ostrzeganie')
+})
+
+it.each([
+  ['pl', 'MECH INF', 'Piechota zmechanizowana'],
+  ['pl', 'mechanized infantry', 'Piechota zmechanizowana'],
+  ['en', 'PZMECH', 'Armored/Mechanized/Tracked Infantry'],
+  ['en', 'zmech', 'Armored/Mechanized/Tracked Infantry'],
+  ['en', 'piechota zmechanizowana', 'Armored/Mechanized/Tracked Infantry'],
+])('ranks exact bilingual matches once in %s for %s', (lang, query, name) => {
+  const results = searchSymbols(loadDictionary(lang), query)
+  expect(results[0]).toMatchObject({
+    symbolSet: '10', section: 'entities', code: '121102', entry: { name },
+  })
+  const keys = results.map(row => [row.symbolSet, row.section, row.code].join('/'))
+  expect(new Set(keys).size).toBe(results.length)
+})
+
+it('preserves distinct sectors and symbol sets for a shared abbreviation', () => {
+  const rows = searchSymbols(loadDictionary('en'), 'ASW')
+  expect(rows).toEqual(expect.arrayContaining([
+    expect.objectContaining({ symbolSet: '01', section: 'entities', code: '110118' }),
+    expect.objectContaining({ symbolSet: '01', section: 'modifiers1', code: '22' }),
+    expect.objectContaining({ symbolSet: '10', section: 'modifiers1', code: '74' }),
+  ]))
 })
