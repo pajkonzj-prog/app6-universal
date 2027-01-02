@@ -1,4 +1,19 @@
 {
+  "mapExport": {
+    "title": "Eksport mapy",
+    "scope": "Cała mapa z zatwierdzonymi obiektami widocznych warstw.",
+    "geo": "Tylko obiekty i współrzędne WGS84, bez podkładu mapowego. Zdarzenia CoT są ważne przez 24 godziny.",
+    "calibrate": "Aby włączyć eksport do ATAK, skalibruj mapę (G).",
+    "empty": "Dodaj obiekt na widocznej warstwie.",
+    "outside": "Współrzędne poza zakresem WGS84. Sprawdź kalibrację.",
+    "missing": "Brak mapowania CoT dla poniższych kodów SIDC. Możesz użyć KMZ.",
+    "busy": "Przygotowywanie pliku…",
+    "jpg": "JPG",
+    "pdf": "PDF · A4",
+    "atak": "ATAK",
+    "zip": "CoT ZIP",
+    "kmz": "KMZ"
+  },
   "calibration": {
     "title": "Kalibracja",
     "hint": "Wskaż na mapie 3 lub 4 rozstawione punkty i wpisz ich współrzędne. Aby poprawić położenie, wybierz numer punktu i kliknij mapę.",

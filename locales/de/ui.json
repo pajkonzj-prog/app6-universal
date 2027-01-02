@@ -1,4 +1,19 @@
 {
+  "mapExport": {
+    "title": "Karte exportieren",
+    "scope": "Gesamte Karte mit bestätigten Objekten auf sichtbaren Ebenen.",
+    "geo": "Nur Objekte und WGS84-Koordinaten, ohne Hintergrundkarte. CoT-Ereignisse sind 24 Stunden gültig.",
+    "calibrate": "Für den ATAK-Export die Karte kalibrieren (G).",
+    "empty": "Ein Objekt auf einer sichtbaren Ebene hinzufügen.",
+    "outside": "Koordinaten außerhalb des WGS84-Bereichs. Kalibrierung prüfen.",
+    "missing": "Keine CoT-Zuordnung für die folgenden SIDCs. KMZ ist verfügbar.",
+    "busy": "Datei wird erstellt…",
+    "jpg": "JPG",
+    "pdf": "PDF · A4",
+    "atak": "ATAK",
+    "zip": "CoT ZIP",
+    "kmz": "KMZ"
+  },
   "calibration": {
     "title": "Kalibrieren",
     "hint": "Markieren Sie 3 oder 4 weit verteilte Punkte und geben Sie die Koordinaten ein. Zum Verschieben erst die Punktnummer und dann die Karte anklicken.",

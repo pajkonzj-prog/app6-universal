@@ -1,4 +1,19 @@
 {
+  "mapExport": {
+    "title": "Exporter la carte",
+    "scope": "Carte entière avec les objets validés des calques visibles.",
+    "geo": "Objets et coordonnées WGS84 uniquement, sans fond de carte. Les événements CoT expirent après 24 heures.",
+    "calibrate": "Calibrez la carte (G) pour activer l’export ATAK.",
+    "empty": "Ajoutez un objet sur un calque visible.",
+    "outside": "Coordonnées hors des limites WGS84. Vérifiez le calibrage.",
+    "missing": "Aucune correspondance CoT pour les SIDC ci-dessous. Vous pouvez utiliser KMZ.",
+    "busy": "Préparation du fichier…",
+    "jpg": "JPG",
+    "pdf": "PDF · A4",
+    "atak": "ATAK",
+    "zip": "CoT ZIP",
+    "kmz": "KMZ"
+  },
   "calibration": {
     "title": "Calibrer",
     "hint": "Placez 3 ou 4 points bien espacés sur la carte et saisissez leurs coordonnées. Pour déplacer un point, sélectionnez son numéro puis cliquez sur la carte.",

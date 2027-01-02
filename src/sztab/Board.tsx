@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Point } from '../render/multipoint'
 import type { Labels } from '../i18n/ui'
 import { Readout, type CalibrationDraft } from './CalibrationPanel'
-import { board, initialView, moveMark, pan, viewport, zoomAt, type Raster } from './scene'
+import { board, iconBox, initialView, moveMark, pan, viewport, zoomAt, type Raster } from './scene'
 import type { Item, Project } from './state/project'
 
 export type Tool = 'select' | 'hand' | 'point' | 'line' | 'area' | 'calibrate'
@@ -47,8 +47,7 @@ export function Board({ map, project, selected, vertices, calibration, labels, t
     const chosen = item.id === selected?.id
     const mark = preview?.id === item.id ? preview.mark : chosen ? selected!.mark : item.mark
     if (mark.kind === 'point') {
-      const side = 52 * unit * mark.size / 100
-      const x = mark.at[0] - side / 2, y = mark.at[1] - side / 2
+      const { side, x, y } = iconBox(mark, grid.scale)
       return <g key={item.id} data-mark={item.id}>
         <rect x={x} y={y} width={side} height={side} fill="transparent"
           stroke={chosen ? '#0d9488' : 'none'} vectorEffect="non-scaling-stroke" strokeWidth="2" />

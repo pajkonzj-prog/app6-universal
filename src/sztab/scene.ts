@@ -13,6 +13,11 @@ export type Mark =
   | { kind: 'point', at: Point, sidc: string, icon: string, size: number, text: SymbolText }
   | { kind: Kind, code: DrawingCode, vertices: Point[], graphic: Graphic }
 
+export function iconBox(mark: Extract<Mark, { kind: 'point' }>, scale: number) {
+  const side = 52 / scale * mark.size / 100
+  return { side, x: mark.at[0] - side / 2, y: mark.at[1] - side / 2 }
+}
+
 export const initialView = { x: 0, y: 0, zoom: 1 }
 
 export function pan(view: typeof initialView, dx: number, dy: number, size: Size) {
