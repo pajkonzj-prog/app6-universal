@@ -38,7 +38,12 @@ export async function printDensity(png: Blob) {
   throw new Error('Invalid canvas PNG')
 }
 
-async function rasterize(svg: string, source: Blob) {
+function svgBlob(svg: string) {
+  return new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
+}
+
+export async function rasterize(svg: string) {
+  const source = svgBlob(svg)
   const canvas = document.createElement('canvas')
   const { width, height } = printSize(svg)
   canvas.width = width
@@ -60,8 +65,7 @@ async function rasterize(svg: string, source: Blob) {
 }
 
 export async function downloadSymbol(symbol: PreparedSymbol, format: 'svg' | 'png') {
-  const source = new Blob([symbol.svg], { type: 'image/svg+xml;charset=utf-8' })
-  const blob = format === 'png' ? await rasterize(symbol.svg, source) : source
+  const blob = format === 'png' ? await rasterize(symbol.svg) : svgBlob(symbol.svg)
   downloadBlob(blob, `${symbol.filename}.${format}`)
 }
 

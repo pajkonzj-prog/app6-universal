@@ -3,6 +3,7 @@ import { VisualIdentifier } from './VisualIdentifier'
 import { useEffect, useState } from 'react'
 import { SymbolSearch } from './SymbolSearch'
 import { describeFields, sourcesForVersion } from './fieldDescriptions'
+import { copyPng } from '../export/clipboard'
 import { prepareSymbol, downloadSymbol, type PreparedSymbol } from '../export/exportSymbol'
 import { textKeys, type SymbolText, type RenderMode } from '../render/milsymbolRenderer'
 import { safeParseSidc, type SidcFields, type SidcParseResult } from '../core/sidcParser'
@@ -204,6 +205,7 @@ function ExportButtons({ symbol, lang }: {
   lang: Language
 }) {
   const t = languages[lang] ?? languages.en
+  const [copy, setCopy] = useState<'pending' | 'pngCopied' | 'pngFailed'>()
   const [failed, setFailed] = useState(false)
   return <div className="mt-3 flex flex-wrap gap-2 text-sm print:hidden">
     {(['svg', 'png'] as const).map(format =>
@@ -214,6 +216,12 @@ function ExportButtons({ symbol, lang }: {
         }}>
         {format === 'svg' ? t.exportSvg : t.exportPng}
       </button>)}
+    <button type="button" disabled={copy === 'pending'} className="rounded border border-teal-800 px-2 py-1 text-teal-800 disabled:opacity-40"
+      onClick={() => {
+        setCopy('pending')
+        copyPng(symbol.svg).then(() => setCopy('pngCopied'), () => setCopy('pngFailed'))
+      }}>{t.copyPng}</button>
+    {copy && copy !== 'pending' && <p role={copy === 'pngFailed' ? 'alert' : 'status'}>{t[copy]}</p>}
     {failed && <p role="alert">{t.exportFailed}</p>}
   </div>
 }
