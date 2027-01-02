@@ -9,6 +9,11 @@
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
     "fit": "Ajuster",
+    "size": "Taille du symbole",
+    "edit": "Modifier le symbole",
+    "apply": "Enregistrer les modifications",
+    "editHint": "Cliquez sur un symbole pour le modifier. Faites glisser le symbole ou un sommet de la zone.",
+    "overlay": "Placer sur les symboles existants",
     "finish": "Fermer la zone",
     "hint": "Sélectionnez un symbole dans le décodeur ou un type de zone ci-dessous. Touchez la carte pour placer un symbole ou des sommets. Après un zoom avant, faites glisser la carte en mode déplacement. Le rechargement efface le croquis."
   },

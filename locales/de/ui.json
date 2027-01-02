@@ -9,6 +9,11 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "fit": "Einpassen",
+    "size": "Zeichengröße",
+    "edit": "Zeichen bearbeiten",
+    "apply": "Änderungen speichern",
+    "editHint": "Zum Bearbeiten ein Zeichen anklicken. Zeichen oder Eckpunkt einer Fläche ziehen.",
+    "overlay": "Auf vorhandenen Zeichen platzieren",
     "finish": "Fläche schließen",
     "hint": "Zeichen im Dekoder oder Flächentyp unten auswählen. Auf die Karte tippen, um Zeichen oder Eckpunkte zu setzen. Nach dem Vergrößern die Karte im Verschiebemodus ziehen. Beim Neuladen wird die Skizze gelöscht."
   },
