@@ -20,9 +20,14 @@ function buildCandidate(fields: SidcFields, match: SymbolMatch) {
 }
 
 export function selectMatch(fields: SidcFields, match: SymbolMatch) {
+  return previewMatch(fields, match)?.sidc ?? null
+}
+
+export function previewMatch(fields: SidcFields, match: SymbolMatch) {
   try {
     const sidc = buildCandidate(fields, match)
-    return sidc && renderSymbolSvg(sidc) ? sidc : null
+    const svg = sidc && renderSymbolSvg(sidc)
+    return sidc && svg ? { sidc, svg } : null
   } catch (error) {
     if (error instanceof RangeError) return null
     throw error

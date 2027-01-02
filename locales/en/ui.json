@@ -1,6 +1,10 @@
 {
   "brand": "APP-6 Universal",
   "title": "SIDC decoder",
+  "visual": "Visual identifier",
+  "visualHint": "Compare symbols with the map. Selecting a thumbnail replaces the entire SIDC. Previews use the sample symbol settings without text labels.",
+  "previous": "Previous",
+  "next": "Next",
   "search": "Search by name, abbreviation or synonym (PL/EN)",
   "moreResults": "Show more",
   "otherSet": "(different symbol set)",

@@ -1,3 +1,4 @@
+import { VisualIdentifier } from './VisualIdentifier'
 import { useEffect, useState } from 'react'
 import { SymbolSearch } from './SymbolSearch'
 import { describeFields, sourcesForVersion } from './fieldDescriptions'
@@ -56,6 +57,7 @@ function Editor({ hash, lang, setLang }: {
     <section className="mx-auto max-w-4xl p-5">
       <h1 className="my-6 text-3xl font-semibold">{t.title}</h1>
       <SymbolSearch lang={lang} labels={t} code={code} defaultCode={defaultCode} onCode={setCode} />
+      <VisualIdentifier lang={lang} labels={t} defaultCode={defaultCode} onCode={setCode} />
       <label className="text-sm font-semibold">{t.label}
         <input value={code} onChange={event => setCode(event.target.value)}
           aria-invalid={!result.ok} autoComplete="off" inputMode="numeric"

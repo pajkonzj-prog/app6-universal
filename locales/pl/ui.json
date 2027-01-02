@@ -1,6 +1,10 @@
 {
   "brand": "APP-6 Universal",
   "title": "Dekoder SIDC",
+  "visual": "Identyfikator wizualny",
+  "visualHint": "Porównaj znaki z mapą. Wybór miniatury zastąpi cały kod SIDC. Podglądy korzystają z ustawień przykładowego znaku bez opisów tekstowych.",
+  "previous": "Poprzednie",
+  "next": "Następne",
   "search": "Szukaj po nazwie, skrócie lub synonimie (PL/EN)",
   "moreResults": "Pokaż więcej",
   "otherSet": "(inny zestaw symboli)",
