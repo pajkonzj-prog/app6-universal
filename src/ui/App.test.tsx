@@ -10,7 +10,7 @@ import { Decoder } from './App'
 
 const sample = '10031000141211020000'
 const decode = (code: string) => renderToStaticMarkup(
-  <Decoder code={code} result={safeParseSidc(code)} lang="pl" />
+  <Decoder labels={pl} code={code} result={safeParseSidc(code)} lang="pl" />
 )
 
 it('renders both SVG modes and distinguishes source labels from Polish dictionary entries', () => {
@@ -52,7 +52,7 @@ it('shows only validation feedback for malformed input', () => {
 
 it('offers the builder only for a supported source with a writable SIDC', () => {
   const build = (code: string) => renderToStaticMarkup(
-    <Decoder code={code} result={safeParseSidc(code)} lang="pl" onCode={() => {}} />
+    <Decoder labels={pl} code={code} result={safeParseSidc(code)} lang="pl" onCode={() => {}} />
   )
   const html = build(sample)
   expect(html).toContain(pl.builder)

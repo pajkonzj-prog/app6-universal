@@ -11,7 +11,8 @@ export default defineConfig({
       output: {
         onlyExplicitManualChunks: true,
         manualChunks(id) {
-          if (id.includes('/locales/') && id.endsWith('.json')) return 'locales'
+          const locale = id.match(/\/locales\/([^/]+)\/(ui|symbols)\.json$/)
+          if (locale) return locale[2] + '-' + locale[1]
           if (!id.includes('/node_modules/milsymbol/')) return
           if (id.includes('/src/iconparts/ground.js')) return 'milsymbol-ground'
           if (id.includes('/src/iconparts/')) return 'milsymbol-icons'
