@@ -1,4 +1,17 @@
 {
+  "quiz": {
+    "title": "Quiz · Jednostki lądowe",
+    "loading": "Wczytywanie quizu…",
+    "question": "Pytanie",
+    "score": "Punkty",
+    "prompt": "Co oznacza ten znak?",
+    "correct": "Brawo!",
+    "incorrect": "Poprawna odpowiedź to",
+    "next": "Następne pytanie",
+    "result": "Wynik",
+    "retry": "Powtórz błędy",
+    "restart": "Nowa runda"
+  },
   "converter": {
     "title": "Konwerter SIDC · 2525C ↔ 2525D",
     "scope": "Wybrane jednostki lądowe. Obsługiwane są tylko jednoznaczne pary kodów ze statusem P lub A i końcówką --- w 2525C.",

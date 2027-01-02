@@ -13,12 +13,14 @@ import { parseSymbolHash, symbolHash, textLimit } from '../core/symbolUrl'
 import master from '../data/symbols-master.json'
 import { initialLocale, languages, loadLocale, type Labels, type Language } from '../i18n/ui'
 
+const SymbolQuiz = lazy(() => import('./SymbolQuiz'))
 const SidcConverter = lazy(() => import('./SidcConverter'))
 const MapCanvas = lazy(() => import('../sztab/MapCanvas'))
 const defaultCode = '10031000141211020000'
 
 export function App() {
   const [{ lang, labels: t }, setLocale] = useState(initialLocale)
+  const [quizLoaded, setQuizLoaded] = useState(false)
   const [convert, setConvert] = useState(false)
   const [workspace, setWorkspace] = useState<boolean>()
   const request = useRef(0)
@@ -75,6 +77,13 @@ export function App() {
         <h1 className="my-6 text-3xl font-semibold">{t.title}</h1>
         <SymbolSearch lang={lang} labels={t} code={code} defaultCode={defaultCode} onCode={setCode} />
         <VisualIdentifier lang={lang} labels={t} defaultCode={defaultCode} onCode={setCode} />
+        <details className="mb-4 rounded-lg bg-white p-4 print:hidden"
+          onToggle={event => { if (event.currentTarget.open) setQuizLoaded(true) }}>
+          <summary className="cursor-pointer font-semibold text-teal-800">{t.quiz.title}</summary>
+          {quizLoaded && <Suspense fallback={t.quiz.loading}>
+            <SymbolQuiz defaultCode={defaultCode} lang={lang} labels={t} />
+          </Suspense>}
+        </details>
         <DrawingEditor lang={lang} labels={t.drawing} />
         <details className="mb-4 rounded-lg bg-white p-4 print:hidden"
           onToggle={event => setConvert(event.currentTarget.open)}>
