@@ -17,6 +17,8 @@
     "replace": "Zastąpić oba szkice zawartością pliku?",
     "load": "Wczytaj",
     "cancel": "Anuluj",
+    "undoEdit": "Cofnij",
+    "redoEdit": "Ponów",
     "undo": "Usuń ostatni punkt",
     "clear": "Wyczyść",
     "count": "Punkty",
