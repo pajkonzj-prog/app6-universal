@@ -1,3 +1,4 @@
+import { sketchShortcut } from './sketchShortcut'
 import { SketchFiles } from './SketchFiles'
 import type { Sketch } from '../export/drawingFiles'
 import { transition } from '../core/history'
@@ -37,6 +38,22 @@ function Board({ sketch, restore, undo, redo, labels: t, lang }: BoardProps) {
   const worker = useRef<Worker | null>(null)
   const request = useRef(0)
   const drag = useRef<{ id: number, index: number, gesture: symbol } | null>(null)
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (drag.current) return
+      const target = event.target
+      const editing = target instanceof Element &&
+        Boolean(target.closest('input, textarea, select, [contenteditable], [role="textbox"]'))
+      const action = sketchShortcut(event, editing)
+      const apply = action === 'undo' ? undo : action === 'redo' ? redo : undefined
+      if (!apply) return
+      event.preventDefault()
+      apply()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [undo, redo])
+
   const [failed, setFailed] = useState(false)
   const [reply, setReply] = useState<{ drawing: Drawing, graphic: Graphic | null }>()
   const area = active === 'area'
@@ -125,8 +142,8 @@ function Board({ sketch, restore, undo, redo, labels: t, lang }: BoardProps) {
       {points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="9" fill="#0f766e" stroke="white" strokeWidth="3" />)}
     </svg>
     <div className="my-3 flex flex-wrap items-center gap-2">
-      <button type="button" className={button} disabled={!undo} onClick={undo}>{t.undoEdit}</button>
-      <button type="button" className={button} disabled={!redo} onClick={redo}>{t.redoEdit}</button>
+      <button type="button" className={button} aria-keyshortcuts="Control+z" disabled={!undo} onClick={undo}>{t.undoEdit}</button>
+      <button type="button" className={button} aria-keyshortcuts="Control+y" disabled={!redo} onClick={redo}>{t.redoEdit}</button>
       <button type="button" className={button} disabled={!points.length}
         onClick={() => update(points.slice(0, -1))}>{t.undo}</button>
       <button type="button" className={button} disabled={!points.length}
