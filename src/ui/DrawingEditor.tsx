@@ -1,3 +1,5 @@
+import { SketchFiles } from './SketchFiles'
+import type { Sketch } from '../export/drawingFiles'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Drawing, Graphic, Point } from '../render/multipoint'
 import type en from '../../locales/en/ui.json'
@@ -9,22 +11,30 @@ const button = 'rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibo
 export function DrawingEditor(props: Props) {
   const [open, setOpen] = useState(false)
   const [code, setCode] = useState<Drawing['code']>('1101')
-  const [drafts, setDrafts] = useState<Record<Drawing['code'], Point[]>>({ '1101': [], '1201': [] })
+  const [drafts, setDrafts] = useState<Sketch['drafts']>({ '1101': [], '1201': [] })
   return <div className="mb-4 print:hidden">
     <button className={button} type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
       {props.labels.title}
     </button>
-    {open && <Board {...props} code={code} points={drafts[code]} setCode={setCode}
+    {open && <Board {...props} code={code} drafts={drafts} setCode={setCode}
+      restore={value => {
+        setDrafts(value.drafts)
+        setCode(value.active)
+      }}
       update={points => setDrafts(prev => ({ ...prev, [code]: points }))} />}
   </div>
 }
 
-type BoardProps = Props & Drawing & {
+type BoardProps = Props & {
+  code: Drawing['code']
+  drafts: Sketch['drafts']
+  restore: (value: Sketch) => void
   setCode: (code: Drawing['code']) => void
   update: (points: Point[]) => void
 }
 
-function Board({ code, points, setCode, update, labels: t, lang }: BoardProps) {
+function Board({ code, drafts, restore, setCode, update, labels: t, lang }: BoardProps) {
+  const points = drafts[code]
   const worker = useRef<Worker | null>(null)
   const request = useRef(0)
   const drag = useRef<{ id: number, index: number } | null>(null)
@@ -110,5 +120,7 @@ function Board({ code, points, setCode, update, labels: t, lang }: BoardProps) {
     </div>
     <p role="status" className="font-semibold">{status}</p>
     <p className="mt-1 text-slate-600">{t.note}</p>
+    <SketchFiles labels={t} sketch={{ active: code, drafts }} restore={restore}
+      graphic={failed ? null : graphic} />
   </section>
 }
