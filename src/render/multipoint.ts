@@ -1,3 +1,4 @@
+import { labelLayout } from './labelPlacement'
 import { supports, type DrawingCode } from '../core/drawingCatalog'
 import { MSLookup, WebRenderer } from '@armyc2.c5isr.renderer/mil-sym-ts-web'
 import { parseSidc } from '../core/sidcParser'
@@ -59,25 +60,24 @@ export function renderDrawing({ code, points }: Drawing): Graphic | null {
     if (result.type !== 'FeatureCollection') return null
     type Geometry = { type: 'MultiLineString', coordinates: Point[][] } |
       { type: 'Point', coordinates: Point } | { type: 'Polygon' }
-    const features: { geometry: Geometry, properties: { label: string, rotation: number, labelAlign: string } }[] = result.features
+    type Properties = {
+      label: string, rotation: number, labelAlign: string, anchorPoint?: { coordinates: Point }
+    }
+    const features: { geometry: Geometry, properties: Properties }[] = result.features
     const lines = features.filter(f => f.geometry.type === 'MultiLineString')
     const line = lines[0]?.geometry
     if (lines.length !== 1 || line?.type !== 'MultiLineString' || line.coordinates.length !== 1) return null
     const path = line.coordinates[0].map(project)
     if (!path || !path.every(valid) || path.length < (area ? 4 : 2) ||
         (area && path[0].join() !== path.at(-1)?.join())) return null
+    const place = labelLayout(path, area)
     const labels: Graphic['labels'] = []
     for (const { geometry, properties } of features) {
       if (geometry.type !== 'Point') continue
       const { label: text, rotation, labelAlign } = properties
-      const at = project(geometry.coordinates)
+      const at = project(properties.anchorPoint?.coordinates ?? geometry.coordinates)
       if (!valid(at) || !Number.isFinite(rotation) || typeof text !== 'string' || !text) return null
-      // Center the label beyond the endpoint and keep it inside the board at the edges.
-      const offset = (labelAlign === 'right' ? -1 : labelAlign === 'left' ? 1 : 0) * (14 + text.length * 8)
-      const angle = rotation * Math.PI / 180
-      const x = Math.max(34, Math.min(766, Math.round(at[0] + offset * Math.cos(angle))))
-      const y = Math.max(34, Math.min(466, Math.round(at[1] + offset * Math.sin(angle))))
-      labels.push({ text, transform: `translate(${x} ${y}) rotate(${rotation})` })
+      labels.push(place({ at, text, rotation, labelAlign }))
     }
     return { sidc, path, labels }
   } catch {
