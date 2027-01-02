@@ -26,3 +26,24 @@ Po instalacji przez `npm ci` na Node.js 24 uruchom `npm test`, `npm run build` i
 | 30 zer jako próba długości | SIDC_LENGTH przed interpretacją pól. Próba nie zakłada poprawności kodu E. | [parser](../src/core/sidcParser.test.ts) |
 | 20 dziewiątek jako próba negatywna | Format przechodzi kontrolę struktury, renderer zwraca null | [SVG](../src/render/milsymbolRenderer.test.ts) |
 | Brak żądanego standardu lub sprzeczne źródła | Brak opisu z obcego katalogu, odrzucenie niejednoznacznego źródła | [dobór źródeł](../src/ui/fieldDescriptions.test.ts) |
+
+## Grafika wielopunktowa – próba zgodności zestawu 25
+
+Po `npm ci` na Node.js 24 uruchom `npm run --silent report:multipoint > multipoint.json`.
+[Skrypt](../scripts/report-multipoint.mjs) porównuje klucze Control Measure z MSLookup
+w `@armyc2.c5isr.renderer/mil-sym-ts-web` 2.11.3. Używa kontekstu, przynależności,
+statusu i HQ z [przykładu SIDC](SIDC_REFERENCE.md), zerowego amplifikatora
+i pustych sektorów modyfikatorów. Wymaga zgodności wersji, zestawu i pełnej encji.
+Stałe Version_APP6D i Version_2525D biblioteki mają tę samą wartość 10.
+Dopasowanie liczbowe nie rozstrzyga zgodności doktrynalnej ani wyglądu znaku.
+
+Dla rewizji JMSML 094e7647 z 603 kluczy (w tym kategorii) biblioteka klasyfikuje
+112 jako linie, 156 jako obszary i 309 jako punkty. Pozostałe 26 ma w raporcie
+`geometry: null`. Pole `minPoints` pochodzi z metadanych. Dla 27 obszarów
+wynosi 1, więc przed budową edytora trzeba sprawdzić także wymagane parametry
+kształtu. Po zmianie danych porównaj wiersze raportu przed aktualizacją testu.
+
+[Test renderowania](../scripts/report-multipoint.test.ts) obejmuje tylko granicę
+(klucz JMSML 1101). RenderSymbol2D zwraca linię GeoJSON MultiLineString
+z trzema zadanymi wierzchołkami. Pozostałe wpisy sprawdzono na poziomie metadanych.
+Biblioteka jest zależnością deweloperską. Nie trafia do PWA ani pamięci podręcznej SW.

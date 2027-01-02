@@ -9,6 +9,7 @@
     "generate:en": "node scripts/generate-en.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "report:multipoint": "node scripts/report-multipoint.mjs",
     "report:coverage": "node scripts/report-coverage.mjs",
     "test": "vitest run"
   },
@@ -18,6 +19,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@armyc2.c5isr.renderer/mil-sym-ts-web": "2.11.3",
     "@tailwindcss/vite": "^4.1.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
