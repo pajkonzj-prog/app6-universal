@@ -3,6 +3,7 @@ import { catalog, type Kind } from '../core/drawingCatalog'
 import type { Labels } from '../i18n/ui'
 import type { Point } from '../render/multipoint'
 import { Board, type Tool } from './Board'
+import { CalibrationPanel, startCalibration, type CalibrationDraft } from './CalibrationPanel'
 import { Layers } from './Layers'
 import { GraphicSelect, MarkEditor, SizeControl } from './MarkEditor'
 import { board, initialView, pointIcon, zoomAt } from './scene'
@@ -11,7 +12,7 @@ import { useSession } from './useSession'
 import './workspace.css'
 
 type Props = { active: boolean, lang: string, labels: Labels, code: string }
-const keys = { select: 'V', hand: 'H', point: 'P', line: 'L', area: 'A' }
+const keys = { select: 'V', hand: 'H', point: 'P', line: 'L', area: 'A', calibrate: 'G' }
 
 export default function MapCanvas({ active, lang, labels, code }: Props) {
   const { map: t, drawing: d } = labels
@@ -21,6 +22,7 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
   const [night, setNight] = useState(false)
   const [panel, setPanel] = useState(() => window.innerWidth > 720)
   const [mode, setMode] = useState<Tool>('select')
+  const [calibration, setCalibration] = useState<CalibrationDraft>()
   const [space, setSpace] = useState(false)
   const [view, setView] = useState(initialView)
   const [layerId, setLayerId] = useState('')
@@ -36,7 +38,7 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
   const icon = useMemo(() => pointIcon(code), [code])
   const file = useRef<HTMLInputElement>(null)
   const image = useRef<HTMLInputElement>(null)
-  const names = { select: t.select, hand: t.hand, point: t.point, line: d.line, area: d.area }
+  const names = { select: t.select, hand: t.hand, point: t.point, line: d.line, area: d.area, calibrate: labels.calibration.title }
   const drawing = mode === 'line' || mode === 'area' ? mode : undefined
   const enabled = editable(project, layer.id)
   const required = drawing === 'line' ? 2 : 3
@@ -53,6 +55,8 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
   function tool(next: Tool) {
     pick()
     setMode(next)
+    setCalibration(next === 'calibrate' ? calibration ?? startCalibration(project.controls) : undefined)
+    if (next === 'calibrate') setPanel(true)
     setVertices([])
     if (next !== 'select' && next !== 'hand' && window.innerWidth > 720) setPanel(true)
   }
@@ -69,6 +73,7 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
       return
     }
     pick()
+    if (calibration) tool('select')
     commit(action)
   }
 
@@ -79,6 +84,13 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
   }
 
   function place(at: Point) {
+    if (calibration) {
+      const rows = calibration.rows.map((row, i) => i === calibration.active ? { ...row, pixel: at } : row)
+      const next = rows.findIndex(row => !row.pixel)
+      setCalibration({ rows, active: next < 0 ? calibration.active : next })
+      if (next < 0) setPanel(true)
+      return
+    }
     if (!enabled) return setPanel(true)
     setError('')
     if (mode === 'point' && icon) {
@@ -170,7 +182,7 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
     <div className="relative flex min-h-0 flex-1">
       <fieldset disabled={busy} className="rail">
         {(Object.keys(keys) as Tool[]).map(k =>
-          <button key={k} aria-pressed={(space ? 'hand' : mode) === k} onClick={() => tool(k)}>
+          <button key={k} aria-pressed={(space ? 'hand' : mode) === k} onClick={() => calibration && k === mode ? setPanel(!panel) : tool(k)}>
             <kbd>{keys[k]}</kbd>{names[k]}
           </button>)}
         <button aria-label={t.zoomIn} onClick={() => setView(zoomAt(view, map, 1.25))}>＋</button>
@@ -178,8 +190,8 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
         <button onClick={() => setView(initialView)}>{t.fit}</button>
         <button aria-expanded={panel} onClick={() => setPanel(!panel)}>{t.panel}</button>
       </fieldset>
-      <div className="min-w-0 flex-1">
-        <Board map={map} title={t.title} project={project} selected={selected} vertices={vertices}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Board calibration={calibration} labels={labels} map={map} title={t.title} project={project} selected={selected} vertices={vertices}
           tool={space ? 'hand' : mode} busy={busy} view={view} setView={setView} pick={pick} place={place} move={apply} />
       </div>
       {panel && <aside className="inspector">
@@ -188,6 +200,13 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
             <strong>{selected ? t.edit : names[mode]}</strong>
             <button aria-label={t.panel} onClick={() => setPanel(false)}>×</button>
           </div>
+          {calibration ? <CalibrationPanel labels={labels} draft={calibration} change={setCalibration}
+            existing={!!project.controls} cancel={() => tool('select')}
+            locate={active => {
+              setCalibration({ ...calibration, active })
+              if (window.innerWidth <= 720) setPanel(false)
+            }}
+            save={controls => { commit({ ...project, controls }); tool('select') }} /> : <>
           {selected && original ? <>
             <label>{t.layer}
               <select value={selected.layer} onChange={e => setDraft({ ...selected, layer: e.target.value })}>
@@ -218,6 +237,7 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
             if (selected && (!editable(next, selected.layer) || !editable(next, original!.layer))) pick()
             commit(next, gesture)
           }} select={id => { pick(); setLayerId(id); setVertices([]) }} />
+          </>}
         </fieldset>
       </aside>}
     </div>

@@ -1,4 +1,28 @@
 {
+  "calibration": {
+    "title": "Kalibrieren",
+    "hint": "Markieren Sie 3 oder 4 weit verteilte Punkte und geben Sie die Koordinaten ein. Zum Verschieben erst die Punktnummer und dann die Karte anklicken.",
+    "point": "Punkt",
+    "pick": "Auf Karte wählen",
+    "format": "Koordinatensystem",
+    "coords": "Koordinaten",
+    "wgs": "WGS84 · Breite, Länge",
+    "utm": "UTM · Zone, N/S, E, N",
+    "mgrs": "MGRS · 1 m",
+    "invalid": "Format oder Bereich ungültig",
+    "more": "Vierten Punkt hinzufügen",
+    "less": "Vierten Punkt entfernen",
+    "degenerate": "Positionen und Koordinaten prüfen. Die Punkte müssen verschieden sein und dürfen nicht alle auf einer Geraden liegen.",
+    "residual": "Maximale Abweichung",
+    "reset": "Kalibrierung löschen",
+    "outside": "Außerhalb des Bereichs",
+    "probe": "Ort auf der Karte zeigen",
+    "examples": {
+      "wgs": "50.06465 19.94498",
+      "utm": "34 N 424491.99 5546351.90",
+      "mgrs": "34U DA 24491 46351"
+    }
+  },
   "map": {
     "title": "Stabskarte",
     "open": "Karte öffnen (PNG oder JPG)",
