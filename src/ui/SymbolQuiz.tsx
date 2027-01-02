@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { examResult, limits, startExam, updateExam, type Exam, type ExamAction, type Minutes } from '../core/exam'
+import { examMode, examResult, limits, practiceMode, startExam, updateExam, type Exam, type ExamAction, type Minutes } from '../core/exam'
 import { advance, answer, roundSize, startRound, type Card, type Question } from '../core/quiz'
 import { parseSidc } from '../core/sidcParser'
 import { loadDictionary, lookupSymbol } from '../i18n/loader'
@@ -92,7 +92,6 @@ function ExamTimer({ deadline, onTimeout, label }: {
 }
 
 type ExamProps = { exam: Exam, language: 'pl' | 'en', labels: Labels }
-const examMode = (index: number) => index % 2 ? 'chooseSymbol' : 'chooseName'
 
 function ExamQuestions({ exam, language, labels, dispatch }: ExamProps & { dispatch: (action: ExamAction) => void }) {
   const t = labels.quiz
@@ -123,7 +122,9 @@ function ExamQuestions({ exam, language, labels, dispatch }: ExamProps & { dispa
   </div>
 }
 
-export function ExamReview({ exam, language, labels }: ExamProps) {
+export function ExamReview({ exam, language, labels, onPractice }: ExamProps & {
+  onPractice: (targets: Card[]) => void
+}) {
   const t = labels.quiz
   const { correct, total, percent, errors, unanswered } = examResult(exam)
   function comparison(title: string, card?: Card) {
@@ -142,7 +143,13 @@ export function ExamReview({ exam, language, labels }: ExamProps) {
       <h3 className="text-xl font-bold">{t.result} {percent}% · {correct} / {total}</h3>
       <p>{errors.length ? t.unanswered + ' · ' + unanswered : t.perfect}</p>
     </div>
-    {errors.length > 0 && <h3 className="font-semibold">{t.review} ({errors.length})</h3>}
+    {errors.length > 0 && <>
+      <button type="button" className={action + ' justify-self-start'}
+        onClick={() => onPractice(errors.map(error => error.target))}>
+        {t.practiceErrors} ({errors.length})
+      </button>
+      <h3 className="font-semibold">{t.review} ({errors.length})</h3>
+    </>}
     {errors.map(({ index, target, picked }) =>
       <article key={index} className="rounded-lg border border-slate-200 p-3">
         <h4 className="mb-2 font-semibold">{t.question} {index + 1} · {t[examMode(index)]}</h4>
@@ -168,7 +175,9 @@ export default function SymbolQuiz({ defaultCode, lang, labels }: {
   }, [])
   const nameRound = useState(() => startRound(deck))
   const symbolRound = useState(() => startRound(deck))
-  const [round, setRound] = mode === 'chooseName' ? nameRound : symbolRound
+  // An empty practice round shows the exam setup, timer or original result.
+  const examPractice = useState(() => startRound(deck, []))
+  const [round, setRound] = mode === 'chooseName' ? nameRound : mode === 'chooseSymbol' ? symbolRound : examPractice
   const { index, questions, picked, missed } = round
   const panel = useRef<HTMLElement>(null)
   const previous = useRef({ mode, round })
@@ -181,12 +190,7 @@ export default function SymbolQuiz({ defaultCode, lang, labels }: {
 
   const t = labels.quiz
   const language = lang === 'pl' ? 'pl' : 'en'
-  if (!questions.length) return <p role="status">{labels.unavailable}</p>
-  const { target } = questions[index]
-  const last = index + 1 === questions.length
-  const answered = index + (picked ? 1 : 0)
-  const score = answered - missed.length
-
+  if (!nameRound[0].questions.length) return <p role="status">{labels.unavailable}</p>
   const tabs = (
     <div role="group" aria-label={t.mode} className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
       {(['chooseName', 'chooseSymbol', 'exam'] as const).map(key =>
@@ -197,11 +201,13 @@ export default function SymbolQuiz({ defaultCode, lang, labels }: {
     </div>
   )
   const dictionary = <p className="text-xs text-slate-600">{language === 'pl' ? labels.dictionaryPL : labels.dictionaryEN}</p>
-  if (mode === 'exam') {
+  const prompt = mode === 'exam' ? practiceMode(exam, questions[index]?.target) : mode
+  if (!prompt) {
     return <section ref={panel} aria-label={t.title} className="mt-4 grid gap-3 text-sm">
       {tabs}
       {exam && running ? <ExamQuestions exam={exam} language={language} labels={labels} dispatch={dispatch} /> : <>
-        {exam ? <ExamReview exam={exam} language={language} labels={labels} /> :
+        {exam ? <ExamReview exam={exam} language={language} labels={labels}
+          onPractice={targets => setRound(startRound(deck, targets))} /> :
           <p><strong>{t.count} {Math.min(roundSize, deck.length)} · </strong>{t.rules}</p>}
         <div className="flex flex-wrap items-center gap-3">
           <label>{t.limit}
@@ -219,8 +225,14 @@ export default function SymbolQuiz({ defaultCode, lang, labels }: {
     </section>
   }
 
+  const { target } = questions[index]
+  const last = index + 1 === questions.length
+  const answered = index + (picked ? 1 : 0)
+  const score = answered - missed.length
+
   return <section ref={panel} aria-label={t.title} className="mt-4 grid gap-3 text-sm">
     {tabs}
+    {mode === 'exam' && <p className="rounded-lg bg-teal-50 p-3 text-teal-950">{t.practiceInfo}</p>}
     <div className="flex flex-wrap justify-between gap-2 font-semibold tabular-nums">
       <span>{t.question} {index + 1} / {questions.length}</span>
       <span className="text-teal-800">{t.score} {score} / {questions.length}</span>
@@ -228,7 +240,8 @@ export default function SymbolQuiz({ defaultCode, lang, labels }: {
     <div className="h-1 overflow-hidden rounded bg-slate-100">
       <div className="h-full bg-teal-600" style={{ width: answered / questions.length * 100 + '%' }} />
     </div>
-    <QuizQuestion mode={mode} question={questions[index]} picked={picked} language={language} labels={labels}
+    <QuizQuestion mode={prompt}
+      question={questions[index]} picked={picked} language={language} labels={labels}
       onPick={sidc => setRound(current => answer(current, sidc))} />
     <div role="status">
       {picked && <p className="font-semibold">
@@ -241,10 +254,12 @@ export default function SymbolQuiz({ defaultCode, lang, labels }: {
         <strong className="mr-auto">{t.result} {score} / {questions.length}</strong>
         {missed.length > 0 && <button type="button" className={action}
           onClick={() => setRound(startRound(deck, missed))}>{t.retry} ({missed.length})</button>}
-        <button type="button" className="rounded-lg border border-teal-700 px-4 py-2 font-semibold text-teal-900"
-          onClick={() => setRound(startRound(deck))}>{t.restart}</button>
+        {mode !== 'exam' && <button type="button" className="rounded-lg border border-teal-700 px-4 py-2 font-semibold text-teal-900"
+          onClick={() => setRound(startRound(deck))}>{t.restart}</button>}
       </> : <button type="button" className={action} onClick={() => setRound(advance)}>{t.next}</button>}
     </div>}
+    {mode === 'exam' && <button type="button" className="justify-self-start rounded-lg border px-3 py-2"
+      onClick={() => setRound(startRound(deck, []))}>{t.backToResult}</button>}
     {dictionary}
   </section>
 }
