@@ -2,6 +2,11 @@
   "quiz": {
     "title": "Quiz · Landstreitkräfte",
     "loading": "Quiz wird geladen…",
+    "mode": "Quizmodus",
+    "chooseName": "Namen wählen",
+    "chooseSymbol": "Zeichen wählen",
+    "symbolPrompt": "Welches Zeichen passt zu diesem Namen?",
+    "option": "Antwort",
     "question": "Frage",
     "score": "Punkte",
     "prompt": "Was bedeutet dieses Zeichen?",

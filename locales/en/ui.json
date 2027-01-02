@@ -2,6 +2,11 @@
   "quiz": {
     "title": "Quiz · Land units",
     "loading": "Loading quiz…",
+    "mode": "Quiz mode",
+    "chooseName": "Choose the name",
+    "chooseSymbol": "Choose the symbol",
+    "symbolPrompt": "Which symbol matches this name?",
+    "option": "Option",
     "question": "Question",
     "score": "Points",
     "prompt": "What does this symbol mean?",
