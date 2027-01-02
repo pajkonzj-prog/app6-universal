@@ -13,8 +13,9 @@ import master from '../data/symbols-master.json'
 import pl from '../../locales/pl/ui.json'
 import en from '../../locales/en/ui.json'
 import de from '../../locales/de/ui.json'
+import fr from '../../locales/fr/ui.json'
 
-const languages = { pl, en, de }
+const languages = { pl, en, de, fr }
 
 type Language = keyof typeof languages
 
