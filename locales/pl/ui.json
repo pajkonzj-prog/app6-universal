@@ -9,6 +9,11 @@
     "zoomIn": "Powiększ",
     "zoomOut": "Pomniejsz",
     "fit": "Dopasuj",
+    "size": "Rozmiar znaku",
+    "edit": "Edytuj znak",
+    "apply": "Zapisz zmiany",
+    "editHint": "Kliknij znak, aby go edytować. Przeciągnij znak lub wierzchołek obszaru.",
+    "overlay": "Wstawiaj na istniejących znakach",
     "finish": "Zamknij obszar",
     "hint": "Wybierz znak w dekoderze lub typ obszaru poniżej. Klikaj na mapie, aby dodać znak lub wierzchołki. Po powiększeniu przeciągaj mapę w trybie przesuwania. Odświeżenie strony usunie szkic."
   },

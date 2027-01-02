@@ -1,10 +1,12 @@
+import type { SymbolText } from '../render/milsymbolRenderer'
+import type { catalog } from '../core/drawingCatalog'
 import type { Graphic, Point } from '../render/multipoint'
 
 export type Size = { width: number, height: number }
 export type Raster = Size & { url: string }
 export type Mark =
-  | { kind: 'point', at: Point, sidc: string, icon: string }
-  | { kind: 'area', vertices: Point[], graphic: Graphic }
+  | { kind: 'point', at: Point, sidc: string, icon: string, size: number, text: SymbolText }
+  | { kind: 'area', code: typeof catalog.area[number], vertices: Point[], graphic: Graphic }
 
 export const initialView = { x: 0, y: 0, zoom: 1 }
 
@@ -47,4 +49,27 @@ export async function readRaster(file: File): Promise<Raster> {
     URL.revokeObjectURL(url)
     throw error
   }
+}
+
+export function moveMark(mark: Mark, dx: number, dy: number, map: Size, vertex?: number): Mark {
+  const points = mark.kind === 'point' ? [mark.at] : mark.vertices
+  const moving = vertex === undefined ? points : [points[vertex]]
+  function limit(delta: number, axis: 0 | 1, max: number) {
+    const values = moving.map(point => point[axis])
+    return Math.max(-Math.min(...values), Math.min(delta, max - Math.max(...values)))
+  }
+  const x = limit(dx, 0, map.width), y = limit(dy, 1, map.height)
+  function shift([a, b]: Point): Point { return [a + x, b + y] }
+  if (mark.kind === 'point') return { ...mark, at: shift(mark.at) }
+  return { ...mark, vertices: points.map((p, i) => vertex === undefined || vertex === i ? shift(p) : p) }
+}
+
+export function resizeArea(points: Point[], factor: number, map: Size): Point[] | null {
+  function middle(axis: 0 | 1) {
+    const values = points.map(p => p[axis])
+    return (Math.min(...values) + Math.max(...values)) / 2
+  }
+  const cx = middle(0), cy = middle(1)
+  const next = points.map(([x, y]): Point => [cx + (x - cx) * factor, cy + (y - cy) * factor])
+  return next.every(([x, y]) => x >= 0 && x <= map.width && y >= 0 && y <= map.height) ? next : null
 }
