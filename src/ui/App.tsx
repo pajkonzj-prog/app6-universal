@@ -12,8 +12,9 @@ import { parseSymbolHash, symbolHash, textLimit } from '../core/symbolUrl'
 import master from '../data/symbols-master.json'
 import pl from '../../locales/pl/ui.json'
 import en from '../../locales/en/ui.json'
+import de from '../../locales/de/ui.json'
 
-const languages = { pl, en }
+const languages = { pl, en, de }
 
 type Language = keyof typeof languages
 
@@ -45,7 +46,7 @@ export function App() {
 
   return <main className="min-h-screen bg-slate-100 text-slate-900">
     <header className="bg-[#102538] text-white">
-      <div className="mx-auto flex max-w-4xl items-center gap-2 p-5">
+      <div className="mx-auto flex flex-wrap max-w-4xl items-center gap-2 p-5">
         <strong className="mr-auto">{t.brand}</strong>
         {(Object.keys(languages) as Language[]).map(key =>
           <button key={key} aria-pressed={lang === key} onClick={() => setLang(key)}

@@ -2,7 +2,7 @@ import { renderSymbolSvg } from '../render/milsymbolRenderer'
 import { useMemo, useState } from 'react'
 import { changeField } from '../core/sidcBuilder'
 import { parseSidc, safeParseSidc, type SidcFields } from '../core/sidcParser'
-import { loadDictionary, searchSymbols, type SymbolMatch } from '../i18n/loader'
+import { loadDictionary, lookupSymbol, searchSymbols, type SymbolMatch } from '../i18n/loader'
 
 function buildCandidate(fields: SidcFields, match: SymbolMatch) {
   if (match.section !== 'entities') {
@@ -68,6 +68,8 @@ export function SymbolSearch({ lang, labels, code, defaultCode, onCode }: {
     {query.trim() && (matches.length ? <ul className="mt-1 max-h-60 overflow-auto rounded-lg border bg-white">
       {matches.slice(0, limit).map(match => {
         const key = [match.symbolSet, match.section, match.code].join('-')
+        const label = lookupSymbol(lang, dictionary.meta.standard, dictionary.meta.sidcVersion,
+          match.symbolSet, match.section, match.code)
         const otherSet = match.section !== 'entities' && match.symbolSet !== fields.symbolSet
         const field = match.section === 'entities' ? 'entity'
           : match.section === 'modifiers1' ? 'modifier1' : 'modifier2'
@@ -81,7 +83,7 @@ export function SymbolSearch({ lang, labels, code, defaultCode, onCode }: {
               setQuery('')
               setFailed('')
             }}>
-            {match.entry.name} {match.entry.short}
+            <span lang={label?.language}>{match.entry.name} {match.entry.short}</span>
             <span className="block text-xs">
               {match.symbolSet} · {labels.fields[field]} {match.code} {otherSet && labels.otherSet}
             </span>
