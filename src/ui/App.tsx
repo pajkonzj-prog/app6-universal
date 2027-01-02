@@ -1,3 +1,4 @@
+import { MapCanvas } from '../sztab/MapCanvas'
 import { DrawingEditor } from './DrawingEditor'
 import { VisualIdentifier } from './VisualIdentifier'
 import { useEffect, useRef, useState } from 'react'
@@ -60,6 +61,7 @@ export function App() {
       <SymbolSearch lang={lang} labels={t} code={code} defaultCode={defaultCode} onCode={setCode} />
       <VisualIdentifier lang={lang} labels={t} defaultCode={defaultCode} onCode={setCode} />
       <DrawingEditor lang={lang} labels={t.drawing} />
+      <MapCanvas lang={lang} labels={t} code={code} />
       <label className="text-sm font-semibold">{t.label}
         <input value={code} onChange={event => setCode(event.target.value)}
           aria-invalid={!result.ok} autoComplete="off" inputMode="numeric"
