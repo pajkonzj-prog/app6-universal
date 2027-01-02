@@ -3,8 +3,14 @@
   "symbolSets": {
     "01": {
       "entities": {
+        "110104": { "name": "Samolot myśliwski", "short": "", "tags": [] },
+        "110107": { "name": "Ładunek", "short": "", "tags": [] },
+        "110111": { "name": "Rozpoznanie powietrzne", "short": "AR", "tags": [] },
+        "110115": { "name": "Powietrzne stanowisko dowodzenia", "short": "ACP", "tags": [] },
+        "110116": { "name": "Statek powietrzny wczesnego ostrzegania", "short": "AEW", "tags": [] },
         "110118": { "name": "Zwalczanie okrętów podwodnych", "short": "ASW", "tags": [] },
         "110120": { "name": "Działania poszukiwawczo-ratownicze w warunkach bojowych", "short": "CSAR", "tags": [] },
+        "110132": { "name": "Eskorta", "short": "", "tags": [] },
         "110133": { "name": "Atak radioelektroniczny", "short": "EA", "tags": [] },
         "1302": { "name": "Cel pozorny", "short": "", "tags": [] }
       },
@@ -15,23 +21,44 @@
       },
       "modifiers2": {}
     },
+    "05": {
+      "entities": {
+        "1105": { "name": "Kapsuła", "short": "", "tags": [] }
+      },
+      "modifiers1": {},
+      "modifiers2": {}
+    },
     "10": {
       "entities": {
         "1103": { "name": "Współpraca cywilno-wojskowa", "short": "CIMIC", "tags": [] },
+        "1105": { "name": "Element łącznikowy", "short": "", "tags": [] },
+        "1210": { "name": "Z użyciem połączonych rodzajów wojsk", "short": "", "tags": [] },
         "1211": { "name": "Piechota", "short": "piech.", "tags": ["żołnierze piesi"] },
         "121102": { "name": "Piechota zmechanizowana", "short": "pzmech", "tags": ["zmech"] },
         "121104": { "name": "Piechota zmotoryzowana", "short": "pzmot", "tags": ["zmot"] },
         "1301": { "name": "Obrona powietrzna", "short": "OP", "tags": [] },
+        "1402": { "name": "Wsparcie bojowe", "short": "CS", "tags": [] },
+        "1408": { "name": "Niszczenie amunicji", "short": "EOD", "tags": [] },
+        "1501": { "name": "Analiza", "short": "", "tags": [] },
         "1502": { "name": "Kontrwywiad", "short": "KW", "tags": [] },
         "1505": { "name": "Walka radioelektroniczna", "short": "EW", "tags": [] },
+        "150502": { "name": "Namierzanie radiowe", "short": "RDF", "tags": [] },
+        "1604": { "name": "Amunicja", "short": "", "tags": [] },
         "1606": { "name": "Zabezpieczenie działań bojowych", "short": "CSS", "tags": [] }
       },
       "modifiers1": {
         "10": { "name": "Dowodzenie i kierowanie", "short": "C2", "tags": ["dowództwo"] },
+        "15": { "name": "Likwidacja skażeń", "short": "decon", "tags": [] },
+        "16": { "name": "Zatrzymanie", "short": "", "tags": [] },
+        "19": { "name": "Dywizja", "short": "", "tags": [] },
         "74": { "name": "Zwalczanie okrętów podwodnych", "short": "ASW", "tags": [] }
       },
       "modifiers2": {
+        "01": { "name": "Powietrznodesantowy", "short": "", "tags": [] },
+        "03": { "name": "Naprawa uszkodzeń bojowych", "short": "BDR", "tags": [] },
+        "08": { "name": "Kierowanie", "short": "", "tags": [] },
         "10": { "name": "Niszczenie", "short": "", "tags": ["wyburzanie"] },
+        "14": { "name": "Wyposażenie", "short": "", "tags": [] },
         "15": { "name": "Ciężki", "short": "cięż.", "tags": [] },
         "57": { "name": "Działania poszukiwawczo-ratownicze w warunkach bojowych", "short": "CSAR", "tags": [] }
       }
@@ -48,7 +75,8 @@
         "1202": { "name": "Czołg", "short": "cz", "tags": ["pancerny"] },
         "120203": { "name": "Czołg ciężki", "short": "", "tags": ["pojazd gąsienicowy"] },
         "2003": { "name": "Mina pułapka", "short": "", "tags": [] },
-        "2103": { "name": "Mina przeciwpancerna", "short": "", "tags": [] }
+        "2103": { "name": "Mina przeciwpancerna", "short": "", "tags": [] },
+        "2203": { "name": "Radar", "short": "", "tags": [] }
       },
       "modifiers1": {
         "02": { "name": "Chemiczny", "short": "chem.", "tags": [] }
@@ -57,32 +85,54 @@
     },
     "25": {
       "entities": {
+        "1101": { "name": "Linia rozgraniczenia", "short": "", "tags": [] },
+        "1201": { "name": "Rejon działań", "short": "AOO", "tags": [] },
+        "1303": { "name": "Punkt odniesienia", "short": "", "tags": [] },
+        "1305": { "name": "Punkt kontaktowy", "short": "", "tags": [] },
         "1306": { "name": "Punkt koordynacji działań", "short": "", "tags": [] },
+        "1307": { "name": "Punkt podjęcia decyzji", "short": "", "tags": [] },
+        "1319": { "name": "Lotnisko", "short": "", "tags": [] },
         "1414": { "name": "Rubież przyczółka", "short": "", "tags": [] },
+        "1502": { "name": "Rejon zbiórki", "short": "", "tags": [] },
         "1506": { "name": "Strefa zrzutu", "short": "DZ", "tags": [] },
+        "1507": { "name": "Rejon wyciągania", "short": "EZ", "tags": [] },
+        "151204": { "name": "Związać", "short": "", "tags": ["Powstrzymać", "Blokować"] },
+        "151402": { "name": "Śmigłowiec uderzeniowy", "short": "AH", "tags": [] },
+        "1516": { "name": "Pozycja wyjściowa do ataku", "short": "", "tags": [] },
+        "17": { "name": "Obszar kontroli przestrzeni powietrznej", "short": "", "tags": [] },
         "1701": { "name": "Korytarz powietrzny", "short": "", "tags": [] },
         "220102": { "name": "Walka radioelektroniczna", "short": "EW", "tags": [] },
+        "23": { "name": "Dezinformacja", "short": "", "tags": [] },
+        "240703": { "name": "Ogień zaporowy", "short": "FPF", "tags": [] },
+        "240801": { "name": "Cel powierzchniowy", "short": "", "tags": [] },
         "2410": { "name": "Rejon wsparcia ogniowego", "short": "FSA", "tags": [] },
         "2601": { "name": "Linia koordynacji wsparcia ogniowego", "short": "FSCL", "tags": [] },
         "2803": { "name": "Mina przeciwpancerna", "short": "", "tags": [] },
-        "2807": { "name": "Mina pułapka", "short": "", "tags": [] }
+        "2807": { "name": "Mina pułapka", "short": "", "tags": [] },
+        "3406": { "name": "Przeciuderzenie", "short": "", "tags": ["Kontratak"] },
+        "342201": { "name": "Osłona", "short": "", "tags": [] }
       },
       "modifiers1": {},
       "modifiers2": {}
     },
     "30": {
       "entities": {
+        "1201": { "name": "Lotniskowiec", "short": "", "tags": [] },
         "120301": { "name": "Okręt desantowy dowodzenia", "short": "", "tags": [] },
-        "1206": { "name": "Cel pozorny", "short": "", "tags": [] }
+        "1206": { "name": "Cel pozorny", "short": "", "tags": [] },
+        "121005": { "name": "Konwój", "short": "Cvy", "tags": [] }
       },
       "modifiers1": {
+        "02": { "name": "Morska obrona powietrzna", "short": "AAW", "tags": [] },
         "03": { "name": "Zwalczanie okrętów podwodnych", "short": "ASW", "tags": [] },
-        "05": { "name": "Walka radioelektroniczna", "short": "EW", "tags": [] }
+        "05": { "name": "Walka radioelektroniczna", "short": "EW", "tags": [] },
+        "14": { "name": "Rakietowy pocisk balistyczny", "short": "BM", "tags": [] }
       },
       "modifiers2": {}
     },
     "35": {
       "entities": {
+        "1101": { "name": "Okręt podwodny", "short": "", "tags": [] },
         "1303": { "name": "Cel pozorny", "short": "", "tags": [] }
       },
       "modifiers1": {
@@ -92,13 +142,16 @@
     },
     "40": {
       "entities": {
-        "110111": { "name": "Mina pułapka", "short": "", "tags": [] }
+        "110111": { "name": "Mina pułapka", "short": "", "tags": [] },
+        "1308": { "name": "Ewakuacja", "short": "Exfil.", "tags": [] }
       },
       "modifiers1": {},
       "modifiers2": {}
     },
     "46": {
       "entities": {
+        "1201": { "name": "Głębokość", "short": "", "tags": [] },
+        "120102": { "name": "Krzywa głębokości", "short": "", "tags": ["Izobata"] },
         "120103": { "name": "Izobata", "short": "", "tags": ["krzywa głębokości"] }
       },
       "modifiers1": {},
@@ -107,8 +160,11 @@
     "51": {
       "entities": {},
       "modifiers1": {
+        "04": { "name": "Wysokościomierz", "short": "", "tags": [] },
+        "06": { "name": "Kontrola ruchu lotniczego", "short": "", "tags": [] },
         "08": { "name": "Obserwacja pola walki", "short": "", "tags": [] },
-        "16": { "name": "Wczesne ostrzeganie", "short": "EW", "tags": [] }
+        "16": { "name": "Wczesne ostrzeganie", "short": "EW", "tags": [] },
+        "17": { "name": "Kierowanie ogniem", "short": "FC", "tags": [] }
       },
       "modifiers2": {}
     },

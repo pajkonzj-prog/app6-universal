@@ -32,3 +32,66 @@ W pierwszej kolejności uzupełniono jednostki lądowe i powtarzające się term
 Skróty EW¹ i EW² w AAP-6 rozróżnia indeks znaczenia. W polu `short` oba mają postać EW. Dla obrony powietrznej i kontrwywiadu wybrano polskie skróty OP i KW. Synonim „krzywa głębokości” pochodzi z hasła *depth contour*.
 
 Pokrycie surowego PL wzrasta z 9 do 49 z 2711 kluczy. Dziewięć wcześniejszych wpisów z `8b6a077` pozostaje bez zmian i wymaga oddzielnej weryfikacji źródeł. Brakujące klucze nadal korzystają z EN. Link do publikacji służy wyłącznie do weryfikacji dokumentacji.
+
+## Druga partia · 50 nazw PL
+
+Źródło jak wyżej, AAP-6 (2017), w tym wykaz terminów zmodyfikowanych i uaktualnionych.
+Każdy wiersz wskazuje jeden klucz JMSML. Wybór znaczenia, dopasowanie do zestawu,
+normalizacja liczby i pominięcie indeksów znaczeń w skrótach należą do projektu.
+Dla pozycji opisanych jako kontekst lub definicja potwierdzono użycie terminu
+w haśle złożonym lub jego opisie. Nie są to samodzielne hasła AAP-6.
+Skróty pochodzą z haseł lub etykiet JMSML. Zakres weryfikacji obejmuje nazwy,
+bez certyfikacji mapowania przez NATO. Pozostałe klucze zachowują dotychczasowe tłumaczenia lub EN.
+
+| Hasło AAP-6 | Etykieta JMSML | Nazwa PL | Klucz |
+| --- | --- | --- | --- |
+| airborne¹ | Airborne | Powietrznodesantowy | `10/modifiers2/01` |
+| airborne command post | Airborne Command Post (ACP) | Powietrzne stanowisko dowodzenia | `01/entities/110115` |
+| airfield | Airfield | Lotnisko | `25/entities/1319` |
+| altimeter | Altimeter | Wysokościomierz | `51/modifiers1/04` |
+| analysis¹ | Analysis | Analiza | `10/entities/1501` |
+| area of operations | Area of Operations | Rejon działań | `25/entities/1201` |
+| area target | Area Target | Cel powierzchniowy | `25/entities/240801` |
+| assembly area² | Assembly Area | Rejon zbiórki | `25/entities/1502` |
+| attack helicopter | Attack Helicopter | Śmigłowiec uderzeniowy | `25/entities/151402` |
+| attack position | Attack Position | Pozycja wyjściowa do ataku | `25/entities/1516` |
+| ballistic missile | Ballistic Missile | Rakietowy pocisk balistyczny | `30/modifiers1/14` |
+| battle damage repair | Battle Damage Repair | Naprawa uszkodzeń bojowych | `10/modifiers2/03` |
+| boundary | Boundary | Linia rozgraniczenia | `25/entities/1101` |
+| capsule¹ | Capsule | Kapsuła | `05/entities/1105` |
+| checkpoint¹ | Checkpoint | Punkt odniesienia | `25/entities/1303` |
+| contact point¹ | Contact Point | Punkt kontaktowy | `25/entities/1305` |
+| contain | Contain | Związać | `25/entities/151204` |
+| control¹ | Control | Kierowanie | `10/modifiers2/08` |
+| convoy¹ | Convoy | Konwój | `30/entities/121005` |
+| cover¹ | Cover | Osłona | `25/entities/342201` |
+| deception | Deception | Dezinformacja | `25/entities/23` |
+| decision point | Decision Point | Punkt podjęcia decyzji | `25/entities/1307` |
+| decontamination¹ | Decontamination | Likwidacja skażeń | `10/modifiers1/15` |
+| carrier air group (definicja) | Carrier | Lotniskowiec | `30/entities/1201` |
+| depth | Depth | Głębokość | `46/entities/1201` |
+| depth curve | Depth Curve | Krzywa głębokości | `46/entities/120102` |
+| detention | Detention | Zatrzymanie | `10/modifiers1/16` |
+| division¹ a | Division | Dywizja | `10/modifiers1/19` |
+| equipment | Equipment | Wyposażenie | `10/modifiers2/14` |
+| escort² | Escort | Eskorta | `01/entities/110132` |
+| exfiltration | Exfiltration | Ewakuacja | `40/entities/1308` |
+| explosive ordnance disposal | Explosive Ordnance Disposal (EOD) | Niszczenie amunicji | `10/entities/1408` |
+| extraction zone | Extraction Zone | Rejon wyciągania | `25/entities/1507` |
+| fighter | Fighter | Samolot myśliwski | `01/entities/110104` |
+| final protective fire | Final Protective Fire (FPF) | Ogień zaporowy | `25/entities/240703` |
+| fire control | Fire Control | Kierowanie ogniem | `51/modifiers1/17` |
+| combined arms | Combined Arms | Z użyciem połączonych rodzajów wojsk | `10/entities/1210` |
+| counter-attack | Counterattack | Przeciuderzenie | `25/entities/3406` |
+| anti-air warfare | Antiair Warfare | Morska obrona powietrzna | `30/modifiers1/02` |
+| liaison | Liaison | Element łącznikowy | `10/entities/1105` |
+| combat support | Combat Support (Maneuver Enhancement) | Wsparcie bojowe | `10/entities/1402` |
+| airspace control area | Airspace Control (Corridors) Areas | Obszar kontroli przestrzeni powietrznej | `25/entities/17` |
+| air reconnaissance | Reconnaissance | Rozpoznanie powietrzne | `01/entities/110111` |
+| ammunition lot (kontekst) | Ammunition | Amunicja | `10/entities/1604` |
+| Doppler radar (kontekst) | Radar | Radar | `15/entities/2203` |
+| air traffic control centre (kontekst) | Air Traffic Control | Kontrola ruchu lotniczego | `51/modifiers1/06` |
+| air surface zone (definicja) | Submarine | Okręt podwodny | `35/entities/1101` |
+| airborne early warning and control (definicja) | Airborne Early Warning (AEW) | Statek powietrzny wczesnego ostrzegania | `01/entities/110116` |
+| cargo¹ | Cargo | Ładunek | `01/entities/110107` |
+| radio direction finding (kontekst EW) | Direction Finding | Namierzanie radiowe | `10/entities/150502` |
