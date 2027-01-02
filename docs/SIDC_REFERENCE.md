@@ -34,3 +34,40 @@ Kod: `10031000141211020000`
 ## APP-6(E) i MIL-STD-2525E
 
 Bieżący import nie dostarcza schematu dla tych wydań. Przypisanie numeru wersji, zgodność pól i interpretacja pozycji 21–30 pozostają niezweryfikowane. Parser odrzuca ciągi 30-cyfrowe.
+
+## Konwerter MIL-STD-2525C ↔ MIL-STD-2525D
+
+W dekoderze rozwiń „Konwerter SIDC”. Panel początkowo śledzi kod z dekodera.
+Wpisanie własnego kodu odłącza pole do czasu wybrania „Pobierz z dekodera”.
+Tylko „Użyj w dekoderze” przenosi wynik D do edytora. Napisy pozostają bez zmian.
+Przykład z sekcji powyżej daje `SFGPUCIZ---D---` ↔ `10031000141211020000`.
+
+Zakres obejmuje 250 funkcji jednostek lądowych, 13 kombinacji kontekstu i przynależności,
+statusy P/A, 8 wartości HQ/TF/Dummy i 15 wartości szczebla z pustą włącznie.
+Konwerter porównuje cały obiekt z oboma modyfikatorami. Odrzuca niepustą końcówkę,
+wieloznaczności, symbole wycofane i kody spoza zakresu. Nie potwierdza zgodności
+z APP-6 ani równoważności graficznej wszystkich wariantów. Dla Joker (J) milsymbol
+3.0.7 zmienia wzór kreskowania ramki, więc wyłączono oba kierunki tej konwersji.
+
+Źródłem jest [Esri JMSML 094e764](https://github.com/Esri/joint-military-symbology-xml/tree/094e7647f0bdd001e42fd2a73ba802c995af20aa).
+Układ 15 znaków według `source/JointMilitarySymbologyLibraryCS/symbol.cs` i pól
+`Legacy*` w `instance/Base.xml` oraz `instance/Land_Unit.xml` obejmuje kolejno
+schemat S, przynależność, wymiar G, status, funkcję (5–10), HQ/TF/Dummy (11),
+szczebel (12) i puste pozycje 13–15. Dla pozycji 11 używamy tabeli LegacyHQTFDummyCode
+i reguł odczytu milsymbol, ponieważ zapis w metodzie Esri _BuildLegacySIDC
+może zastąpić wskaźnik dowództwa znakiem grupy amplifikatora.
+
+[Generator](../scripts/legacy-units.py) porównuje XML z wierszami S*GPU tabeli
+`samples/legacy_support/LegacyMappingTableCtoD.csv`. Wymaga pojedynczej pary,
+wyniku pass, zgodności powrotnej i identycznej ścieżki liczbowej w obu źródłach.
+Pomija m.in. wpisy z LegacyEntity, nadpisaniami pól i wieloma funkcjami.
+[Wygenerowane dane](../src/data/legacy-units.json) są przekształceniem danych Esri
+na [licencji Apache-2.0](../src/data/JMSML-LICENSE.txt). Regeneracja z pełnej,
+czystej kopii podanej rewizji wymaga Pythona 3. Aplikacja używa lokalnego modułu
+ładowanego przy otwarciu panelu i buforowanego przez Service Worker.
+
+```sh
+python3 scripts/legacy-units.py ../jmsml > /tmp/legacy-units.json
+diff -u src/data/legacy-units.json /tmp/legacy-units.json
+npm test
+```

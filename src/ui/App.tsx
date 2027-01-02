@@ -13,11 +13,13 @@ import { parseSymbolHash, symbolHash, textLimit } from '../core/symbolUrl'
 import master from '../data/symbols-master.json'
 import { initialLocale, languages, loadLocale, type Labels, type Language } from '../i18n/ui'
 
+const SidcConverter = lazy(() => import('./SidcConverter'))
 const MapCanvas = lazy(() => import('../sztab/MapCanvas'))
 const defaultCode = '10031000141211020000'
 
 export function App() {
   const [{ lang, labels: t }, setLocale] = useState(initialLocale)
+  const [convert, setConvert] = useState(false)
   const [workspace, setWorkspace] = useState<boolean>()
   const request = useRef(0)
   async function setLang(key: Language) {
@@ -74,6 +76,13 @@ export function App() {
         <SymbolSearch lang={lang} labels={t} code={code} defaultCode={defaultCode} onCode={setCode} />
         <VisualIdentifier lang={lang} labels={t} defaultCode={defaultCode} onCode={setCode} />
         <DrawingEditor lang={lang} labels={t.drawing} />
+        <details className="mb-4 rounded-lg bg-white p-4 print:hidden"
+          onToggle={event => setConvert(event.currentTarget.open)}>
+          <summary className="cursor-pointer font-semibold text-teal-800">{t.converter.title}</summary>
+          {convert && <Suspense fallback={t.converter.loading}>
+            <SidcConverter labels={t} code={code} onCode={setCode} />
+          </Suspense>}
+        </details>
         <label className="text-sm font-semibold">{t.label}
           <input value={code} onChange={event => setCode(event.target.value)}
             aria-invalid={!result.ok} autoComplete="off" inputMode="numeric"
