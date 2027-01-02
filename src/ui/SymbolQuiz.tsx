@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { advance, answer, startRound, type Card, type Question } from '../core/quiz'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { examResult, limits, startExam, updateExam, type Exam, type ExamAction, type Minutes } from '../core/exam'
+import { advance, answer, roundSize, startRound, type Card, type Question } from '../core/quiz'
 import { parseSidc } from '../core/sidcParser'
 import { loadDictionary, lookupSymbol } from '../i18n/loader'
 import type { Labels, Language } from '../i18n/ui'
@@ -29,8 +30,8 @@ const action = 'rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white hover:
 
 type Mode = 'chooseName' | 'chooseSymbol'
 
-export function QuizQuestion({ mode, question, picked, language, labels, onPick }: {
-  mode: Mode, question: Question, picked?: string, language: 'pl' | 'en', labels: Labels
+export function QuizQuestion({ mode, question, picked, selected, language, labels, onPick }: {
+  mode: Mode, question: Question, picked?: string, selected?: string, language: 'pl' | 'en', labels: Labels
   onPick: (sidc: string) => void
 }) {
   const { target, options } = question
@@ -49,8 +50,10 @@ export function QuizQuestion({ mode, question, picked, language, labels, onPick 
           const wrong = !correct && card.sidc === picked
           const style = correct ? 'border-teal-700 bg-teal-50 text-teal-900'
             : wrong ? 'border-red-700 bg-red-50 text-red-900'
+            : card.sidc === selected ? 'border-teal-800 bg-teal-50 ring-2 ring-teal-800'
             : 'border-slate-300 enabled:hover:bg-slate-50'
           return <button key={card.sidc} type="button" disabled={!!picked}
+            aria-pressed={selected === undefined ? undefined : card.sidc === selected}
             onClick={() => onPick(card.sidc)}
             className={'min-h-14 rounded-lg border p-2 wrap-anywhere ' + style}>
             {symbols && <img className="mx-auto h-20 w-full object-contain sm:h-24"
@@ -65,11 +68,104 @@ export function QuizQuestion({ mode, question, picked, language, labels, onPick 
   </div>
 }
 
+function ExamTimer({ deadline, onTimeout, label }: {
+  deadline: number, onTimeout: () => void, label: string
+}) {
+  const [seconds, setSeconds] = useState(() => Math.max(0, Math.ceil((deadline - Date.now()) / 1000)))
+  useEffect(() => {
+    function tick() {
+      const remaining = Math.ceil((deadline - Date.now()) / 1000)
+      setSeconds(Math.max(0, remaining))
+      if (remaining <= 0) onTimeout()
+    }
+    tick()
+    const timer = window.setInterval(tick, 250)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [deadline, onTimeout])
+  return <span role="timer" className={seconds <= 30 ? 'text-red-800' : 'text-teal-800'}>
+    {label} {String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}
+  </span>
+}
+
+type ExamProps = { exam: Exam, language: 'pl' | 'en', labels: Labels }
+const examMode = (index: number) => index % 2 ? 'chooseSymbol' : 'chooseName'
+
+function ExamQuestions({ exam, language, labels, dispatch }: ExamProps & { dispatch: (action: ExamAction) => void }) {
+  const t = labels.quiz
+  const current = exam.index
+  const selected = exam.answers[current]?.sidc ?? ''
+  const final = current + 1 === exam.questions.length
+  const expire = useCallback(() => dispatch({ type: 'tick' }), [dispatch])
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    panel.current?.querySelector<HTMLButtonElement>('fieldset button')?.focus()
+  }, [current])
+  return <div ref={panel} className="grid gap-3">
+    <div className="flex flex-wrap justify-between gap-2 font-semibold tabular-nums">
+      <span>{t.question} {current + 1} / {exam.questions.length}</span>
+      <ExamTimer deadline={exam.deadline} label={t.remaining} onTimeout={expire} />
+    </div>
+    <QuizQuestion mode={examMode(current)} question={exam.questions[current]}
+      language={language} labels={labels} selected={selected}
+      onPick={sidc => dispatch({ type: 'pick', sidc })} />
+    <div className="flex flex-wrap justify-between gap-2">
+      {!final && <button type="button" disabled={!selected} className={action + ' disabled:opacity-50'}
+        onClick={() => dispatch({ type: 'next' })}>{t.next}</button>}
+      <button type="button" className={final ? action : 'rounded-lg border px-3 py-2'}
+        onClick={() => {
+          if ((final && selected) || window.confirm(t.confirm)) dispatch({ type: 'submit' })
+        }}>{t.submit}</button>
+    </div>
+  </div>
+}
+
+export function ExamReview({ exam, language, labels }: ExamProps) {
+  const t = labels.quiz
+  const { correct, total, percent, errors, unanswered } = examResult(exam)
+  function comparison(title: string, card?: Card) {
+    return <div className="grid min-w-0 content-start gap-1 text-center wrap-anywhere">
+      <span className="text-xs text-slate-600">{title}</span>
+      {card ? <>
+        <img alt="" className="h-20 w-full object-contain" src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(card.svg)} />
+        <strong lang={language}>{card[language]}</strong>
+        <code className="text-[11px] sm:text-xs">{card.sidc}</code>
+      </> : <strong>{t.unanswered}</strong>}
+    </div>
+  }
+  return <>
+    <div role="status" className="rounded-lg bg-teal-50 p-3 text-teal-950">
+      {exam.end === 'timeout' && <p>{t.timeout}</p>}
+      <h3 className="text-xl font-bold">{t.result} {percent}% · {correct} / {total}</h3>
+      <p>{errors.length ? t.unanswered + ' · ' + unanswered : t.perfect}</p>
+    </div>
+    {errors.length > 0 && <h3 className="font-semibold">{t.review} ({errors.length})</h3>}
+    {errors.map(({ index, target, picked }) =>
+      <article key={index} className="rounded-lg border border-slate-200 p-3">
+        <h4 className="mb-2 font-semibold">{t.question} {index + 1} · {t[examMode(index)]}</h4>
+        <div className="grid gap-3 min-[380px]:grid-cols-2">
+          {comparison(t.chosen, picked)}
+          {comparison(t.expected, target)}
+        </div>
+      </article>)}
+  </>
+}
+
 export default function SymbolQuiz({ defaultCode, lang, labels }: {
   defaultCode: string, lang: Language, labels: Labels
 }) {
   const [deck] = useState(() => quizDeck(defaultCode))
-  const [mode, setMode] = useState<Mode>('chooseName')
+  const [mode, setMode] = useState<Mode | 'exam'>('chooseName')
+  const [minutes, setMinutes] = useState<Minutes>(5)
+  const [exam, setExam] = useState<Exam>()
+  const running = !!exam && !exam.end
+  const dispatch = useCallback((action: ExamAction) => {
+    const now = Date.now()
+    setExam(current => current && updateExam(current, action, now))
+  }, [])
   const nameRound = useState(() => startRound(deck))
   const symbolRound = useState(() => startRound(deck))
   const [round, setRound] = mode === 'chooseName' ? nameRound : symbolRound
@@ -91,14 +187,40 @@ export default function SymbolQuiz({ defaultCode, lang, labels }: {
   const answered = index + (picked ? 1 : 0)
   const score = answered - missed.length
 
-  return <section ref={panel} aria-label={t.title} className="mt-4 grid gap-3 text-sm">
-    <div role="group" aria-label={t.mode} className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
-      {(['chooseName', 'chooseSymbol'] as const).map(key =>
-        <button key={key} type="button" aria-pressed={mode === key} onClick={() => setMode(key)}
-          className="min-h-11 rounded-lg px-2 py-2 font-semibold text-slate-700 aria-pressed:bg-teal-800 aria-pressed:text-white">
+  const tabs = (
+    <div role="group" aria-label={t.mode} className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+      {(['chooseName', 'chooseSymbol', 'exam'] as const).map(key =>
+        <button key={key} type="button" disabled={running} aria-pressed={mode === key} onClick={() => setMode(key)}
+          className="min-h-11 rounded-lg px-1 wrap-anywhere disabled:opacity-60 py-2 font-semibold text-slate-700 aria-pressed:bg-teal-800 aria-pressed:text-white">
           {t[key]}
         </button>)}
     </div>
+  )
+  const dictionary = <p className="text-xs text-slate-600">{language === 'pl' ? labels.dictionaryPL : labels.dictionaryEN}</p>
+  if (mode === 'exam') {
+    return <section ref={panel} aria-label={t.title} className="mt-4 grid gap-3 text-sm">
+      {tabs}
+      {exam && running ? <ExamQuestions exam={exam} language={language} labels={labels} dispatch={dispatch} /> : <>
+        {exam ? <ExamReview exam={exam} language={language} labels={labels} /> :
+          <p><strong>{t.count} {Math.min(roundSize, deck.length)} · </strong>{t.rules}</p>}
+        <div className="flex flex-wrap items-center gap-3">
+          <label>{t.limit}
+            <select className="ml-2 rounded-lg border p-2" value={minutes}
+              onChange={event => setMinutes(Number(event.target.value) as Minutes)}>
+              {limits.map(value => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+          <button type="button" className={action} onClick={() => setExam(startExam(deck, minutes, Date.now()))}>
+            {t.start}
+          </button>
+        </div>
+      </>}
+      {dictionary}
+    </section>
+  }
+
+  return <section ref={panel} aria-label={t.title} className="mt-4 grid gap-3 text-sm">
+    {tabs}
     <div className="flex flex-wrap justify-between gap-2 font-semibold tabular-nums">
       <span>{t.question} {index + 1} / {questions.length}</span>
       <span className="text-teal-800">{t.score} {score} / {questions.length}</span>
@@ -123,6 +245,6 @@ export default function SymbolQuiz({ defaultCode, lang, labels }: {
           onClick={() => setRound(startRound(deck))}>{t.restart}</button>
       </> : <button type="button" className={action} onClick={() => setRound(advance)}>{t.next}</button>}
     </div>}
-    <p className="text-xs text-slate-600">{language === 'pl' ? labels.dictionaryPL : labels.dictionaryEN}</p>
+    {dictionary}
   </section>
 }
