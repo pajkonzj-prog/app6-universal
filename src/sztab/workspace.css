@@ -75,3 +75,16 @@
 }
 .staff .readout select { max-width: 100% }
 .staff .readout span { overflow-wrap: anywhere; user-select: all }
+.staff .export-panel {
+  margin: auto;
+  width: min(390px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 18px;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+.staff .export-panel::backdrop { background: #09141999 }

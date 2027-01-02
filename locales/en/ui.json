@@ -1,4 +1,19 @@
 {
+  "mapExport": {
+    "title": "Export map",
+    "scope": "Entire map with confirmed objects on visible layers.",
+    "geo": "Objects and WGS84 coordinates only, without the base map. CoT events expire after 24 hours.",
+    "calibrate": "Calibrate the map (G) to enable ATAK export.",
+    "empty": "Add an object to a visible layer.",
+    "outside": "Coordinates outside WGS84 limits. Check the calibration.",
+    "missing": "No CoT mapping for the SIDCs below. You can use KMZ.",
+    "busy": "Preparing file…",
+    "jpg": "JPG",
+    "pdf": "PDF · A4",
+    "atak": "ATAK",
+    "zip": "CoT ZIP",
+    "kmz": "KMZ"
+  },
   "calibration": {
     "title": "Calibrate",
     "hint": "Mark 3 or 4 widely spaced points on the map and enter their coordinates. To reposition a point, select its number and click the map.",

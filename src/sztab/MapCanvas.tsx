@@ -4,6 +4,7 @@ import type { Labels } from '../i18n/ui'
 import type { Point } from '../render/multipoint'
 import { Board, type Tool } from './Board'
 import { CalibrationPanel, startCalibration, type CalibrationDraft } from './CalibrationPanel'
+import { ExportPanel } from './ExportPanel'
 import { Layers } from './Layers'
 import { GraphicSelect, MarkEditor, SizeControl } from './MarkEditor'
 import { board, initialView, pointIcon, zoomAt } from './scene'
@@ -19,6 +20,7 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
   const session = useSession(t)
   const { history, map, commit, busy, setBusy, setError } = session
   const project = history.present
+  const [exporting, setExporting] = useState(false)
   const [night, setNight] = useState(false)
   const [panel, setPanel] = useState(() => window.innerWidth > 720)
   const [mode, setMode] = useState<Tool>('select')
@@ -169,6 +171,7 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
             if (input && await session.open(input, !!i)) reset()
           }} />
       </span>)}
+      <button onClick={() => setExporting(true)}>{labels.mapExport.title}</button>
       <button onClick={session.download}>{t.export}</button>
       <button disabled={!vertices.length && !history.past.length} onClick={() => undo('undo')}
         title="Ctrl+Z">↶ {vertices.length ? d.undo : d.undoEdit}</button>
@@ -241,6 +244,7 @@ export default function MapCanvas({ active, lang, labels, code }: Props) {
         </fieldset>
       </aside>}
     </div>
+    {exporting && <ExportPanel labels={labels} map={map} project={project} close={() => setExporting(false)} />}
     <footer className="bar">
       <span role="status">{busy ? d.busy : t[session.status]}</span>
       {session.error && <span role="alert">{session.error}</span>}
