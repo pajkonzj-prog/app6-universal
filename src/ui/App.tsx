@@ -14,28 +14,26 @@ import en from '../../locales/en/ui.json'
 
 const languages = { pl, en }
 
+type Language = keyof typeof languages
+
 const defaultCode = '10031000141211020000'
 
 export function App() {
   const [lang, setLang] = useState<Language>('pl')
-  const [hash, setHash] = useState(() => globalThis.location?.hash ?? '')
+  const [initial, setInitial] = useState(() => parseSymbolHash(globalThis.location?.hash ?? ''))
+  const [code, setCode] = useState(initial?.sidc ?? defaultCode)
+  const [revision, setRevision] = useState(0)
   useEffect(() => {
-    const restore = () => setHash(window.location.hash)
+    const restore = () => {
+      const next = parseSymbolHash(window.location.hash)
+      setInitial(next)
+      setCode(next?.sidc ?? defaultCode)
+      // Only reset point-specific fields. The sketch is independent of the URL.
+      setRevision(value => value + 1)
+    }
     window.addEventListener('hashchange', restore)
     return () => window.removeEventListener('hashchange', restore)
   }, [])
-  return <Editor key={hash} hash={hash} lang={lang} setLang={setLang} />
-}
-
-type Language = keyof typeof languages
-
-function Editor({ hash, lang, setLang }: {
-  hash: string
-  lang: Language
-  setLang: (lang: Language) => void
-}) {
-  const [initial] = useState(() => parseSymbolHash(hash))
-  const [code, setCode] = useState(initial?.sidc ?? defaultCode)
   const t = languages[lang] ?? languages.en
   useEffect(() => {
     document.title = t.brand
@@ -65,7 +63,7 @@ function Editor({ hash, lang, setLang }: {
           aria-invalid={!result.ok} autoComplete="off" inputMode="numeric"
           className="mt-2 block w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-lg tracking-wide focus:outline-teal-600 sm:text-2xl" />
       </label>
-      <Decoder code={code} result={result} lang={lang} onCode={setCode} initialText={initial?.text} />
+      <Decoder key={revision} code={code} result={result} lang={lang} onCode={setCode} initialText={initial?.text} />
     </section>
   </main>
 }
