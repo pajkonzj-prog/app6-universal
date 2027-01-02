@@ -1,4 +1,17 @@
 {
+  "map": {
+    "title": "Staff map",
+    "open": "Open map (PNG or JPG)",
+    "error": "Cannot read image. Choose a valid PNG or JPG.",
+    "replace": "Replace the map and remove all marks?",
+    "point": "Point symbol",
+    "pan": "Pan",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit map",
+    "finish": "Finish area",
+    "hint": "Select a symbol in the decoder or an area type below. Tap the map to place a symbol or vertices. Zoom in and drag in pan mode to move the map. Reloading clears the sketch."
+  },
   "brand": "APP-6 Universal",
   "title": "SIDC decoder",
   "drawing": {

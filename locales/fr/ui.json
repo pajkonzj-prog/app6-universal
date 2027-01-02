@@ -1,4 +1,17 @@
 {
+  "map": {
+    "title": "Carte d’état-major",
+    "open": "Ouvrir une carte (PNG ou JPG)",
+    "error": "Image illisible. Choisissez un fichier PNG ou JPG valide.",
+    "replace": "Remplacer la carte et supprimer tous les symboles ?",
+    "point": "Symbole ponctuel",
+    "pan": "Déplacer",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Ajuster",
+    "finish": "Fermer la zone",
+    "hint": "Sélectionnez un symbole dans le décodeur ou un type de zone ci-dessous. Touchez la carte pour placer un symbole ou des sommets. Après un zoom avant, faites glisser la carte en mode déplacement. Le rechargement efface le croquis."
+  },
   "brand": "APP-6 Universal",
   "title": "Décodeur SIDC",
   "drawing": {

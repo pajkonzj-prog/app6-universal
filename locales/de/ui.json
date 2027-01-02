@@ -1,4 +1,17 @@
 {
+  "map": {
+    "title": "Stabskarte",
+    "open": "Karte öffnen (PNG oder JPG)",
+    "error": "Bild nicht lesbar. Bitte eine gültige PNG- oder JPG-Datei wählen.",
+    "replace": "Karte ersetzen und alle Zeichen entfernen?",
+    "point": "Punktzeichen",
+    "pan": "Verschieben",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fit": "Einpassen",
+    "finish": "Fläche schließen",
+    "hint": "Zeichen im Dekoder oder Flächentyp unten auswählen. Auf die Karte tippen, um Zeichen oder Eckpunkte zu setzen. Nach dem Vergrößern die Karte im Verschiebemodus ziehen. Beim Neuladen wird die Skizze gelöscht."
+  },
   "brand": "APP-6 Universal",
   "title": "SIDC-Decoder",
   "drawing": {

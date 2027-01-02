@@ -1,4 +1,17 @@
 {
+  "map": {
+    "title": "Sztab",
+    "open": "Otwórz mapę (PNG lub JPG)",
+    "error": "Nie można odczytać obrazu. Wybierz poprawny plik PNG lub JPG.",
+    "replace": "Zastąpić mapę i usunąć naniesione znaki?",
+    "point": "Znak punktowy",
+    "pan": "Przesuń",
+    "zoomIn": "Powiększ",
+    "zoomOut": "Pomniejsz",
+    "fit": "Dopasuj",
+    "finish": "Zamknij obszar",
+    "hint": "Wybierz znak w dekoderze lub typ obszaru poniżej. Klikaj na mapie, aby dodać znak lub wierzchołki. Po powiększeniu przeciągaj mapę w trybie przesuwania. Odświeżenie strony usunie szkic."
+  },
   "brand": "APP-6 Universal",
   "title": "Dekoder SIDC",
   "drawing": {
