@@ -1,6 +1,6 @@
 import { DrawingEditor } from './DrawingEditor'
 import { VisualIdentifier } from './VisualIdentifier'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SymbolSearch } from './SymbolSearch'
 import { describeFields, sourcesForVersion } from './fieldDescriptions'
 import { copyPng } from '../export/clipboard'
@@ -10,19 +10,19 @@ import { safeParseSidc, type SidcFields, type SidcParseResult } from '../core/si
 import { changeField, choices, editable } from '../core/sidcBuilder'
 import { parseSymbolHash, symbolHash, textLimit } from '../core/symbolUrl'
 import master from '../data/symbols-master.json'
-import pl from '../../locales/pl/ui.json'
-import en from '../../locales/en/ui.json'
-import de from '../../locales/de/ui.json'
-import fr from '../../locales/fr/ui.json'
-
-const languages = { pl, en, de, fr }
-
-type Language = keyof typeof languages
+import { initialLocale, languages, loadLocale, type Labels, type Language } from '../i18n/ui'
 
 const defaultCode = '10031000141211020000'
 
 export function App() {
-  const [lang, setLang] = useState<Language>('pl')
+  const [{ lang, labels: t }, setLocale] = useState(initialLocale)
+  const request = useRef(0)
+  async function setLang(key: Language) {
+    const id = ++request.current
+    const locale = await loadLocale(key)
+    if (id === request.current) setLocale(locale)
+  }
+
   const [initial, setInitial] = useState(() => parseSymbolHash(globalThis.location?.hash ?? ''))
   const [code, setCode] = useState(initial?.sidc ?? defaultCode)
   const [revision, setRevision] = useState(0)
@@ -37,7 +37,6 @@ export function App() {
     window.addEventListener('hashchange', restore)
     return () => window.removeEventListener('hashchange', restore)
   }, [])
-  const t = languages[lang] ?? languages.en
   useEffect(() => {
     document.title = t.brand
     document.documentElement.lang = lang
@@ -49,7 +48,7 @@ export function App() {
     <header className="bg-[#102538] text-white">
       <div className="mx-auto flex flex-wrap max-w-4xl items-center gap-2 p-5">
         <strong className="mr-auto">{t.brand}</strong>
-        {(Object.keys(languages) as Language[]).map(key =>
+        {languages.map(key =>
           <button key={key} aria-pressed={lang === key} onClick={() => setLang(key)}
             className="rounded px-3 py-2 aria-pressed:bg-teal-300 aria-pressed:text-slate-950">
             {key.toUpperCase()}
@@ -66,22 +65,22 @@ export function App() {
           aria-invalid={!result.ok} autoComplete="off" inputMode="numeric"
           className="mt-2 block w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-lg tracking-wide focus:outline-teal-600 sm:text-2xl" />
       </label>
-      <Decoder key={revision} code={code} result={result} lang={lang} onCode={setCode} initialText={initial?.text} />
+      <Decoder labels={t} key={revision} code={code} result={result} lang={lang} onCode={setCode} initialText={initial?.text} />
     </section>
   </main>
 }
 
-export function Decoder({ code, result, lang, onCode, initialText }: {
+export function Decoder({ labels: t, code, result, lang, onCode, initialText }: {
   initialText?: SymbolText
   onCode?: (code: string) => void
   code: string
   result: SidcParseResult
-  lang: keyof typeof languages
+  lang: Language
+  labels: Labels
 }) {
   const [text, setText] = useState<SymbolText>(initialText ?? {})
   const [preferred, setPreferred] = useState('')
   const [mode, setMode] = useState<RenderMode>('color')
-  const t = languages[lang] ?? languages.en
   if (!result.ok) return <p role="alert" className="mt-3 text-red-800">{t.hint}</p>
 
   const fields = result.data
@@ -125,11 +124,11 @@ export function Decoder({ code, result, lang, onCode, initialText }: {
             : <p role="status">{t.unavailable}</p>}
         </div>
       })}
-      {active && <ExportButtons key={active.svg} symbol={active} lang={lang} />}
-      {canShare && <CopyLink key={hash} hash={hash} lang={lang} />}
+      {active && <ExportButtons key={active.svg} symbol={active} labels={t} />}
+      {canShare && <CopyLink key={hash} hash={hash} labels={t} />}
     </section>
     <div className="grid min-w-0 gap-4">
-      {canEdit && onCode && <Builder fields={fields} standard={standard} lang={lang}
+      {canEdit && onCode && <Builder labels={t} fields={fields} standard={standard} lang={lang}
         onCode={onCode} text={text} setText={setText} />}
       <dl className="grid gap-3 sm:grid-cols-2">
       {(Object.keys(fields) as (keyof SidcFields)[]).map(key => {
@@ -159,15 +158,15 @@ export function Decoder({ code, result, lang, onCode, initialText }: {
   </div>
 }
 
-function Builder({ fields, standard, lang, onCode, text, setText }: {
+function Builder({ labels: t, fields, standard, lang, onCode, text, setText }: {
   fields: SidcFields
   standard: string
-  lang: keyof typeof languages
+  lang: Language
+  labels: Labels
   onCode: (code: string) => void
   text: SymbolText
   setText: (text: SymbolText) => void
 }) {
-  const t = languages[lang] ?? languages.en
   return <details className="rounded-lg bg-white p-4 print:hidden">
     <summary className="cursor-pointer font-semibold text-teal-800">{t.builder} · {standard}</summary>
     <p className="my-3 text-sm text-slate-600">{t.builderHint}</p>
@@ -200,11 +199,10 @@ function Builder({ fields, standard, lang, onCode, text, setText }: {
   </details>
 }
 
-function ExportButtons({ symbol, lang }: {
+function ExportButtons({ symbol, labels: t }: {
   symbol: PreparedSymbol
-  lang: Language
+  labels: Labels
 }) {
-  const t = languages[lang] ?? languages.en
   const [copy, setCopy] = useState<'pending' | 'pngCopied' | 'pngFailed'>()
   const [failed, setFailed] = useState(false)
   return <div className="mt-3 flex flex-wrap gap-2 text-sm print:hidden">
@@ -226,8 +224,7 @@ function ExportButtons({ symbol, lang }: {
   </div>
 }
 
-function CopyLink({ hash, lang }: { hash: string, lang: Language }) {
-  const t = languages[lang] ?? languages.en
+function CopyLink({ hash, labels: t }: { hash: string, labels: Labels }) {
   const [status, setStatus] = useState<'copied' | 'copyFailed'>()
   async function copy() {
     try {
