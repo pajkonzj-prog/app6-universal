@@ -17,6 +17,8 @@
     "replace": "Replace both sketches with the file contents?",
     "load": "Load",
     "cancel": "Cancel",
+    "undoEdit": "Undo",
+    "redoEdit": "Redo",
     "undo": "Remove last point",
     "clear": "Clear",
     "count": "Points",

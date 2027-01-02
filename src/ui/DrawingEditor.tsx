@@ -1,6 +1,7 @@
 import { SketchFiles } from './SketchFiles'
 import type { Sketch } from '../export/drawingFiles'
-import { useEffect, useRef, useState } from 'react'
+import { transition } from '../core/history'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import type { Drawing, Graphic, Point } from '../render/multipoint'
 import type en from '../../locales/en/ui.json'
 import { catalog, supports, type Kind } from '../core/drawingCatalog'
@@ -11,28 +12,31 @@ const button = 'rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibo
 
 export function DrawingEditor(props: Props) {
   const [open, setOpen] = useState(false)
-  const [sketch, setSketch] = useState<Sketch>({
+  const [history, dispatch] = useReducer(transition<Sketch>, { past: [], future: [], present: {
     active: 'line', line: { code: '1101', points: [] }, area: { code: '1201', points: [] },
-  })
+  } })
   return <div className="mb-4 print:hidden">
     <button className={button} type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
       {props.labels.title}
     </button>
-    {open && <Board {...props} sketch={sketch} restore={setSketch} />}
+    {open && <Board {...props} sketch={history.present}
+      undo={history.past.length ? () => dispatch('undo') : undefined}
+      redo={history.future.length ? () => dispatch('redo') : undefined}
+      restore={(value, gesture) => dispatch({ value, gesture })} />}
   </div>
 }
 
-type BoardProps = Props & { sketch: Sketch, restore: (value: Sketch) => void }
+type BoardProps = Props & { sketch: Sketch, undo?: () => void, redo?: () => void, restore: (value: Sketch, gesture?: symbol) => void }
 
-function Board({ sketch, restore, labels: t, lang }: BoardProps) {
+function Board({ sketch, restore, undo, redo, labels: t, lang }: BoardProps) {
   const { active } = sketch
   const { code, points } = sketch[active]
-  function update(points: Point[]) {
-    restore({ ...sketch, [active]: { code, points } })
+  function update(points: Point[], gesture?: symbol) {
+    restore({ ...sketch, [active]: { code, points } }, gesture)
   }
   const worker = useRef<Worker | null>(null)
   const request = useRef(0)
-  const drag = useRef<{ id: number, index: number } | null>(null)
+  const drag = useRef<{ id: number, index: number, gesture: symbol } | null>(null)
   const [failed, setFailed] = useState(false)
   const [reply, setReply] = useState<{ drawing: Drawing, graphic: Graphic | null }>()
   const area = active === 'area'
@@ -77,7 +81,7 @@ function Board({ sketch, restore, labels: t, lang }: BoardProps) {
     <div className="flex flex-wrap items-center gap-2">
       {(Object.keys(catalog) as Kind[]).map(key =>
         <button key={key} type="button" className={button} aria-pressed={key === active}
-          onClick={() => restore({ ...sketch, active: key })}>{t[key]}</button>)}
+          onClick={() => key !== active && restore({ ...sketch, active: key })}>{t[key]}</button>)}
       <select aria-label={t.symbol} value={code} className="min-w-0 max-w-full rounded-lg border p-2"
         onChange={event => {
           const value = event.target.value
@@ -92,19 +96,22 @@ function Board({ sketch, restore, labels: t, lang }: BoardProps) {
     <p className="my-2">{t.hint}</p>
     <svg viewBox="0 0 800 500" aria-label={name} className="w-full touch-none cursor-crosshair rounded-lg bg-slate-50"
       onPointerDown={event => {
-        if (!event.isPrimary || event.button !== 0) return
+        if (drag.current || !event.isPrimary || event.button !== 0) return
         const point = position(event)
         const index = points.findIndex(([x, y]) => Math.hypot(x - point[0], y - point[1]) < 22)
         if (index < 0 && points.length >= 64) return
         event.currentTarget.setPointerCapture(event.pointerId)
-        drag.current = { id: event.pointerId, index: index < 0 ? points.length : index }
-        if (index < 0) update([...points, point])
+        const gesture = Symbol()
+        drag.current = { gesture, id: event.pointerId, index: index < 0 ? points.length : index }
+        if (index < 0) update([...points, point], gesture)
       }}
       onPointerMove={event => {
         const active = drag.current
         if (active?.id !== event.pointerId) return
         const point = position(event)
-        update(points.map((p, i) => i === active.index ? point : p))
+        const previous = points[active.index]
+        if (!previous || (previous[0] === point[0] && previous[1] === point[1])) return
+        update(points.map((p, i) => i === active.index ? point : p), active.gesture)
       }}
       onLostPointerCapture={() => { drag.current = null }}>
       <defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
@@ -118,6 +125,8 @@ function Board({ sketch, restore, labels: t, lang }: BoardProps) {
       {points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="9" fill="#0f766e" stroke="white" strokeWidth="3" />)}
     </svg>
     <div className="my-3 flex flex-wrap items-center gap-2">
+      <button type="button" className={button} disabled={!undo} onClick={undo}>{t.undoEdit}</button>
+      <button type="button" className={button} disabled={!redo} onClick={redo}>{t.redoEdit}</button>
       <button type="button" className={button} disabled={!points.length}
         onClick={() => update(points.slice(0, -1))}>{t.undo}</button>
       <button type="button" className={button} disabled={!points.length}
