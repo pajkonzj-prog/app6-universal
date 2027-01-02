@@ -3,6 +3,7 @@
   "title": "SIDC decoder",
   "drawing": {
     "title": "Multipoint graphics",
+    "symbol": "Symbol type",
     "line": "Line",
     "area": "Area",
     "hint": "Tap the grid to add a point. Drag a point to reshape the drawing.",
