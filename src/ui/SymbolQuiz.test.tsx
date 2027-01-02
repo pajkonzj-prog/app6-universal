@@ -1,4 +1,4 @@
-import { examResult, startExam, updateExam } from '../core/exam'
+import { examResult, practiceMode, startExam, updateExam } from '../core/exam'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { advance, answer, startRound } from '../core/quiz'
@@ -131,7 +131,8 @@ it.each(languages)('hides feedback until submission and compares mistakes with l
   const picked = updateExam(exam, { type: 'pick', sidc: wrong.sidc }, 1000)
   const done = updateExam(picked, { type: 'submit' }, 2000)
   expect(examResult(done)).toMatchObject({ percent: 0, unanswered: 9 })
-  const html = renderToStaticMarkup(<ExamReview exam={done} language={language} labels={labels} />)
+  const html = renderToStaticMarkup(<ExamReview exam={done} language={language} labels={labels} onPractice={() => {}} />)
+  expect(html).toContain(labels.quiz.practiceErrors + ' (10)')
   expect(html).toContain(labels.quiz.review)
   expect(html).toContain(labels.quiz.unanswered)
   expect(html.match(/<article /g)).toHaveLength(10)
@@ -141,4 +142,42 @@ it.each(languages)('hides feedback until submission and compares mistakes with l
     expect(first).toContain(card[language])
     expect(first).toContain(card.sidc)
   }
+})
+
+it('practices only missed and unanswered targets in their original modes without changing the grade', () => {
+  let exam = startExam(deck, 2, 0)
+  const [, wrong, skipped] = exam.questions
+  expect(practiceMode(exam, wrong.target)).toBeUndefined()
+  for (const [i, { target, options }] of exam.questions.slice(0, 2).entries()) {
+    const picked = i === 1 ? options.find(card => card !== target)! : target
+    exam = updateExam(exam, { type: 'pick', sidc: picked.sidc }, 1)
+    exam = updateExam(exam, { type: 'next' }, 2)
+  }
+  const done = updateExam(exam, { type: 'tick' }, exam.deadline)
+  const grade = examResult(done)
+  expect(grade).toMatchObject({ correct: 1, unanswered: 8 })
+  let round = startRound(deck, grade.errors.map(error => error.target))
+  expect(round.questions).toHaveLength(9)
+  expect(round.questions.map(q => q.target)).not.toContain(exam.questions[0].target)
+  for (const { target, options } of round.questions) {
+    const picked = target === wrong.target ? options.find(card => card !== target)! : target
+    round = advance(answer(round, picked.sidc))
+  }
+  expect(practiceMode(done, skipped.target)).toBe('chooseName')
+  const retry = startRound(deck, round.missed)
+  expect(retry.questions).toHaveLength(1)
+  expect(practiceMode(done, retry.questions[0].target)).toBe('chooseSymbol')
+  expect(answer(retry, wrong.target.sidc).missed).toEqual([])
+  expect(examResult(done)).toEqual(grade)
+})
+
+it('offers no practice for a perfect exam', async () => {
+  const { labels } = await loadLocale('pl')
+  const exam = startExam(deck, 5, 0)
+  const done = updateExam({ ...exam, answers: exam.questions.map(q => q.target) }, { type: 'submit' }, 1)
+  const html = renderToStaticMarkup(
+    <ExamReview exam={done} language="pl" labels={labels} onPractice={() => {}} />,
+  )
+  expect(html).toContain(labels.quiz.perfect)
+  expect(html).not.toContain(labels.quiz.practiceErrors)
 })

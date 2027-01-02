@@ -43,3 +43,12 @@ export function examResult({ questions, answers }: Exam) {
   const percent = total ? Math.round(correct * 100 / total) : 0
   return { correct, total, percent, errors, unanswered: total - answers.length }
 }
+
+export const examMode = (index: number) => index % 2 ? 'chooseSymbol' : 'chooseName'
+
+// A retry shuffles the targets, so use the position in the original exam.
+export function practiceMode(exam: Exam | undefined, target: Card | undefined) {
+  if (!exam?.end || !target) return
+  const index = exam.questions.findIndex(question => question.target.sidc === target.sidc)
+  if (index >= 0) return examMode(index)
+}
