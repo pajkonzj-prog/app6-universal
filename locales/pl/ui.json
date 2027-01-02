@@ -67,7 +67,7 @@
   "fields": {
     "version": "Wersja", "context": "Kontekst", "standardIdentity": "Przynależność",
     "symbolSet": "Zestaw symboli", "status": "Status", "hqTaskForceDummy": "HQ / TF / pozoracja",
-    "amplifier": "Szczebel / mobilność", "entity": "Encja", "entityType": "Typ encji",
-    "entitySubtype": "Podtyp encji", "modifier1": "Modyfikator 1", "modifier2": "Modyfikator 2"
+    "amplifier": "Szczebel / mobilność", "entity": "Obiekt", "entityType": "Typ obiektu",
+    "entitySubtype": "Podtyp obiektu", "modifier1": "Modyfikator 1", "modifier2": "Modyfikator 2"
   }
 }
