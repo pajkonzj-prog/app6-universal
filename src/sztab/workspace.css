@@ -1,0 +1,64 @@
+.staff {
+  --surface: #f8fafc;
+  --sheet: white;
+  --edge: #c8d6dc;
+  --accent: #096459;
+  --danger: #a43232;
+  color: #172f40;
+  background: #dce5ea;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-size: 14px;
+}
+.staff[data-night=true] {
+  color-scheme: dark;
+  --surface: #14232b;
+  --sheet: #536368;
+  --edge: #35474c;
+  --accent: #23564f;
+  --danger: #e59990;
+  color: #afc8c4;
+  background: #091419;
+}
+.staff[data-night=true] svg { filter: brightness(.68) }
+.staff :is(.bar, .rail, aside) {
+  display: flex;
+  background: var(--surface);
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  overflow: auto;
+  min-width: 0;
+}
+.staff .bar { align-items: center; flex: none; white-space: nowrap }
+.staff .bar > *, .staff .rail > * { flex-shrink: 0 }
+.staff footer.bar { font-size: 12px; gap: 16px; max-height: 20vh; white-space: normal; overflow-wrap: anywhere }
+.staff .rail { flex: 0 0 94px; flex-direction: column; font-size: 12px; overflow-wrap: anywhere }
+.staff kbd { display: block; font-size: 17px; font-weight: bold }
+.staff .inspector { display: block; width: 332px; padding: 14px; max-width: calc(100% - 94px) }
+.staff :is(button, input:not([type]), input[type=search], select) {
+  border-radius: 6px;
+  padding: 6px 9px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: inherit;
+  min-width: 0;
+}
+.staff aside :is(input:not([type]), select, input[type=search]) { width: 100% }
+.staff button { cursor: pointer; font-weight: 500 }
+.staff button:hover:not(:disabled) { border-color: currentColor }
+.staff button:disabled { opacity: .46; cursor: default }
+.staff button[aria-pressed=true] { background: var(--accent); color: #e0f5f0 }
+.staff .danger, .staff [role=alert] { color: var(--danger) }
+.staff .layer { display: grid; gap: 8px; padding: 9px; border: 1px solid var(--edge); border-radius: 8px }
+.staff .layer[data-active=true] { border-color: #159887 }
+.staff input { accent-color: #16877d }
+.staff [data-mark] { cursor: move }
+@media (max-width: 720px) {
+  .staff .inspector { position: absolute; inset: 0 0 0 auto }
+  .staff .bar { font-size: 12px }
+  .staff .bar .finish { position: sticky; right: 0 }
+  .staff .rail button { padding-inline: 3px }
+  .staff .rail { flex-basis: 88px; padding: 4px }
+}

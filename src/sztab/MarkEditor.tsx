@@ -1,15 +1,10 @@
-import { catalog, supports } from '../core/drawingCatalog'
+import { catalog, supports, type DrawingCode, type Kind } from '../core/drawingCatalog'
 import { textLimit } from '../core/symbolUrl'
 import { lookupSymbol } from '../i18n/loader'
 import type { Labels } from '../i18n/ui'
-import { renderSymbolSvg, textKeys, type SymbolText } from '../render/milsymbolRenderer'
+import { textKeys, type SymbolText } from '../render/milsymbolRenderer'
 import { SymbolSearch } from '../ui/SymbolSearch'
-import { resizeArea, type Mark, type Size } from './scene'
-
-export function pointIcon(code: string, text?: SymbolText) {
-  const svg = renderSymbolSvg(code, 'color', text)
-  return svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : ''
-}
+import { pointIcon, resizeArea, type Mark, type Size } from './scene'
 
 export function SizeControl({ label, value, change }: {
   label: string, value: number, change: (size: number) => void
@@ -21,16 +16,15 @@ export function SizeControl({ label, value, change }: {
   </label>
 }
 
-type Area = typeof catalog.area[number]
-export function AreaSelect({ lang, label, value, change }: {
-  lang: string, label: string, value: Area, change: (area: Area) => void
+export function GraphicSelect({ kind, lang, label, value, change }: {
+  lang: string, label: string, kind: Kind, value: DrawingCode, change: (code: DrawingCode) => void
 }) {
   return <select aria-label={label} value={value} className="max-w-full rounded border p-2"
     onChange={event => {
       const next = event.target.value
-      if (supports('area', next)) change(next)
+      if (supports(kind, next)) change(next)
     }}>
-    {catalog.area.map(key => {
+    {catalog[kind].map(key => {
       const name = lookupSymbol(lang, 'MIL-STD-2525D', '10', '25', 'entities', key)
       return <option key={key} value={key} lang={name?.language}>{name?.entry.name ?? key}</option>
     })}
@@ -40,8 +34,8 @@ export function AreaSelect({ lang, label, value, change }: {
 export function MarkEditor({ labels, lang, mark, original, map, change }: {
   labels: Labels, lang: string, mark: Mark, original: Mark, map: Size, change: (mark: Mark) => void
 }) {
-  if (mark.kind === 'area') return <div className="flex flex-wrap items-center gap-2">
-    <AreaSelect label={labels.drawing.symbol} lang={lang}
+  if (mark.kind !== 'point') return <div className="flex flex-wrap items-center gap-2">
+    <GraphicSelect kind={mark.kind} label={labels.drawing.symbol} lang={lang}
       value={mark.code} change={code => change({ ...mark, code })} />
     <span>{labels.map.size}</span>
     {[0.8, 1.25].map(factor => {
@@ -60,7 +54,7 @@ export function MarkEditor({ labels, lang, mark, original, map, change }: {
   const input = 'mt-1 block w-full rounded border bg-white p-2'
   return <>
     <SizeControl label={labels.map.size} value={mark.size} change={size => change({ ...mark, size })} />
-    <div className="my-2 grid gap-2 sm:grid-cols-2">
+    <div className="my-2 grid gap-2">
       <label>{labels.label}
         <input className={input} inputMode="numeric" value={mark.sidc} aria-invalid={!mark.icon}
           onChange={event => update(event.target.value, mark.text)} />
@@ -69,7 +63,7 @@ export function MarkEditor({ labels, lang, mark, original, map, change }: {
         onCode={sidc => update(sidc, mark.text)} />
     </div>
     {!mark.icon && <p role="alert">{labels.unavailable}</p>}
-    <div className="grid gap-2 sm:grid-cols-3">
+    <div className="grid gap-2">
       {textKeys.map(key => <label key={key}>{labels[key]}
         <input className={input} maxLength={textLimit} value={mark.text[key] ?? ''}
           onChange={event => update(mark.sidc, { ...mark.text, [key]: event.target.value })} />
