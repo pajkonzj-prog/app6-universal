@@ -104,3 +104,14 @@ it('preserves distinct sectors and symbol sets for a shared abbreviation', () =>
     expect.objectContaining({ symbolSet: '10', section: 'modifiers1', code: '74' }),
   ]))
 })
+
+it('resolves AAP-6 terms by context and preserves bilingual search', () => {
+  expect(polish.symbolSets['25'].entities['1303'].name).toBe('Punkt odniesienia')
+  expect(polish.symbolSets['01'].entities['110111'].name).toBe('Rozpoznanie powietrzne')
+  expect(polish.symbolSets['10'].entities['120601']).toEqual(en.symbolSets['10'].entities['120601'])
+  for (const query of ['przeciuderzenie', 'kontratak', 'counterattack']) {
+    expect(searchSymbols(polish, query)[0]).toMatchObject({
+      symbolSet: '25', section: 'entities', code: '3406', entry: { name: 'Przeciuderzenie' },
+    })
+  }
+})
