@@ -46,21 +46,46 @@ export interface SymbolMatch {
   entry: SymbolEntry
 }
 
-export function searchSymbols(dictionary: Dictionary, query: string): SymbolMatch[] {
-  const needle = normalize(query.trim())
-  const matches: SymbolMatch[] = []
-  if (!needle) return matches
+type IndexedMatch = { match: SymbolMatch, terms: string[] }
+const indexes = new WeakMap<Dictionary, IndexedMatch[]>()
 
+function searchIndex(dictionary: Dictionary) {
+  const cached = indexes.get(dictionary)
+  if (cached) return cached
+
+  // loadDictionary already includes every EN key. Add aliases without replacing display labels.
+  const rows: IndexedMatch[] = []
   for (const [symbolSet, set] of Object.entries(dictionary.symbolSets)) {
     for (const section of sections) {
       for (const [code, entry] of Object.entries(set[section])) {
-        if ([entry.name, entry.short, ...entry.tags].some(field => normalize(field).includes(needle))) {
-          matches.push({ symbolSet, section, code, entry })
+        const terms = new Set([entry.name, entry.short, ...entry.tags].filter(Boolean).map(normalize))
+        for (const source of dictionaries.values()) {
+          if (source.meta.standard !== dictionary.meta.standard ||
+              source.meta.sidcVersion !== dictionary.meta.sidcVersion) continue
+          const local = source.symbolSets[symbolSet]?.[section]?.[code]
+          if (!local || local === entry) continue
+          for (const field of [local.name, local.short, ...local.tags]) {
+            if (field) terms.add(normalize(field))
+          }
         }
+        rows.push({ match: { symbolSet, section, code, entry }, terms: [...terms] })
       }
     }
   }
-  return matches
+  indexes.set(dictionary, rows)
+  return rows
+}
+
+export function searchSymbols(dictionary: Dictionary, query: string): SymbolMatch[] {
+  const needle = normalize(query.trim())
+  if (!needle) return []
+  const exact: SymbolMatch[] = []
+  const partial: SymbolMatch[] = []
+  for (const { match, terms } of searchIndex(dictionary)) {
+    if (terms.includes(needle)) exact.push(match)
+    else if (terms.some(term => term.includes(needle))) partial.push(match)
+  }
+  return exact.concat(partial)
 }
 
 // Keep the language of each entry so an English fallback is never attributed to PL.

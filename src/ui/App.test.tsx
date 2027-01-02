@@ -101,3 +101,16 @@ it('applies only modifiers belonging to the active set', () => {
 it('returns no matches for a missing term', () => {
   expect(searchSymbols(loadDictionary('pl'), 'xyz987')).toEqual([])
 })
+
+it('rejects invalid paths and unrenderable search candidates without changing the SIDC', () => {
+  const fields = parseSidc(sample)
+  const [match] = searchSymbols(loadDictionary('pl'), 'pzmot')
+  expect(selectMatch(fields, { ...match, code: 'invalid' })).toBeNull()
+  const svg = vi.spyOn(ms.Symbol.prototype, 'asSVG').mockReturnValueOnce('')
+  try {
+    expect(selectMatch(fields, match)).toBeNull()
+    expect(fields).toEqual(parseSidc(sample))
+  } finally {
+    svg.mockRestore()
+  }
+})

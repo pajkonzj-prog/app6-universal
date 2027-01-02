@@ -1,7 +1,9 @@
 {
   "brand": "APP-6 Universal",
   "title": "Dekoder SIDC",
-  "search": "Szukaj znaku po nazwie lub synonimie",
+  "search": "Szukaj po nazwie, skrócie lub synonimie (PL/EN)",
+  "moreResults": "Pokaż więcej",
+  "otherSet": "(inny zestaw symboli)",
   "noResults": "Brak wyników",
   "label": "Kod SIDC",
   "hint": "Wpisz dokładnie 20 cyfr od 0 do 9.",
