@@ -1,3 +1,4 @@
+import { calibrate } from '../georeference'
 import { supports } from '../../core/drawingCatalog'
 import { textLimit } from '../../core/symbolUrl'
 import { textKeys, type SymbolText } from '../../render/milsymbolRenderer'
@@ -10,6 +11,7 @@ export type Render = (drawing: Drawing) => Promise<Graphic>
 function snapshot(project: Project) {
   return {
     version: 1,
+    controls: project.controls,
     layers: project.layers,
     items: project.items.map(({ id, layer, mark }) => ({
       id, layer, mark: mark.kind === 'point'
@@ -68,7 +70,14 @@ export async function restore(data: unknown, size: Size, render: Render): Promis
       items.push({ id, layer, mark: { kind, code, vertices, graphic } })
     }
   }
-  return { layers, items }
+  if (raw.controls === undefined) return { layers, items }
+  check(Array.isArray(raw.controls) && [3, 4].includes(raw.controls.length))
+  const controls = raw.controls.map(({ pixel, position: { lat, lon } }) => {
+    check(valid(pixel))
+    return { pixel, position: { lat, lon } }
+  })
+  check(calibrate(controls))
+  return { layers, items, controls }
 }
 
 export async function exportFile(project: Project, raster: Blob | null) {

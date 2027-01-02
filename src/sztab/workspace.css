@@ -62,3 +62,16 @@
   .staff .rail button { padding-inline: 3px }
   .staff .rail { flex-basis: 88px; padding: 4px }
 }
+.staff svg[tabindex] { min-height: 0; flex: 1 }
+.staff .readout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 6px;
+  background: var(--surface);
+  border-top: 1px solid var(--edge);
+  font-size: 13px;
+}
+.staff .readout select { max-width: 100% }
+.staff .readout span { overflow-wrap: anywhere; user-select: all }

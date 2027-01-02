@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Point } from '../render/multipoint'
+import type { Labels } from '../i18n/ui'
+import { Readout, type CalibrationDraft } from './CalibrationPanel'
 import { board, initialView, moveMark, pan, viewport, zoomAt, type Raster } from './scene'
 import type { Item, Project } from './state/project'
 
-export type Tool = 'select' | 'hand' | 'point' | 'line' | 'area'
+export type Tool = 'select' | 'hand' | 'point' | 'line' | 'area' | 'calibrate'
 type Drag = { id: number, x: number, y: number, item?: Item, vertex?: number }
 
-export function Board({ map, project, selected, vertices, tool, busy, title, view, setView, pick, place, move }: {
+export function Board({ map, project, selected, vertices, calibration, labels, tool, busy, title, view, setView, pick, place, move }: {
+  calibration?: CalibrationDraft, labels: Labels,
   map: Raster, project: Project, selected?: Item, vertices: Point[], tool: Tool, busy: boolean,
   title: string, view: typeof initialView, setView: (view: typeof initialView) => void,
   pick: (item?: Item) => void, place: (point: Point) => void, move: (item: Item) => void
@@ -70,7 +73,8 @@ export function Board({ map, project, selected, vertices, tool, busy, title, vie
     </g>
   }
 
-  return <svg ref={svg} aria-label={title} viewBox={viewport(view, map).join(' ')}
+  return <>
+  <svg ref={svg} aria-label={title} viewBox={viewport(view, map).join(' ')}
     className="h-full w-full touch-none select-none"
     style={{ cursor: tool === 'hand' ? 'grab' : tool === 'select' ? 'default' : 'crosshair' }}
     onPointerDown={e => {
@@ -123,5 +127,13 @@ export function Board({ map, project, selected, vertices, tool, busy, title, vie
     <polyline points={vertices.join(' ')} fill="none" stroke="#0d9488" strokeWidth={3 * screen} />
     {vertices.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={5 * screen}
       fill="#0f766e" stroke="white" strokeWidth={screen} />)}
+    {calibration?.rows.map(({ pixel }, i) => pixel &&
+      <g key={i} transform={`translate(${pixel}) scale(${screen})`} pointerEvents="none">
+        <circle r="10" stroke="white" strokeWidth="2" fill={i === calibration.active ? '#096459' : '#102538'} />
+        <text fill="white" textAnchor="middle" y="4" fontSize="12">{i + 1}</text>
+      </g>)}
   </svg>
+  {project.controls && !calibration &&
+    <Readout svg={svg} controls={project.controls} size={map} t={labels.calibration} />}
+  </>
 }

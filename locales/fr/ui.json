@@ -1,4 +1,28 @@
 {
+  "calibration": {
+    "title": "Calibrer",
+    "hint": "Placez 3 ou 4 points bien espacés sur la carte et saisissez leurs coordonnées. Pour déplacer un point, sélectionnez son numéro puis cliquez sur la carte.",
+    "point": "Point",
+    "pick": "Sur la carte",
+    "format": "Système de coordonnées",
+    "coords": "Coordonnées",
+    "wgs": "WGS84 · latitude, longitude",
+    "utm": "UTM · zone, N/S, E, N",
+    "mgrs": "MGRS · 1 m",
+    "invalid": "Format ou plage non valide",
+    "more": "Ajouter un quatrième point",
+    "less": "Retirer le quatrième point",
+    "degenerate": "Vérifiez les positions et les coordonnées. Les points doivent être distincts et ne peuvent pas tous être alignés.",
+    "residual": "Écart maximal",
+    "reset": "Effacer le calibrage",
+    "outside": "Hors limites",
+    "probe": "Indiquez un lieu sur la carte",
+    "examples": {
+      "wgs": "50.06465 19.94498",
+      "utm": "34 N 424491.99 5546351.90",
+      "mgrs": "34U DA 24491 46351"
+    }
+  },
   "map": {
     "title": "Carte d’état-major",
     "open": "Ouvrir une carte (PNG ou JPG)",

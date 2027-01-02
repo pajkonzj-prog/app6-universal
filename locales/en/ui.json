@@ -1,4 +1,28 @@
 {
+  "calibration": {
+    "title": "Calibrate",
+    "hint": "Mark 3 or 4 widely spaced points on the map and enter their coordinates. To reposition a point, select its number and click the map.",
+    "point": "Point",
+    "pick": "Pick on map",
+    "format": "Coordinate system",
+    "coords": "Coordinates",
+    "wgs": "WGS84 · latitude, longitude",
+    "utm": "UTM · zone, N/S, E, N",
+    "mgrs": "MGRS · 1 m",
+    "invalid": "Invalid format or range",
+    "more": "Add fourth point",
+    "less": "Remove fourth point",
+    "degenerate": "Check pixel positions and coordinates. Use distinct points that are not all on one line.",
+    "residual": "Maximum fit residual",
+    "reset": "Clear calibration",
+    "outside": "Outside coordinate range",
+    "probe": "Point to a location on the map",
+    "examples": {
+      "wgs": "50.06465 19.94498",
+      "utm": "34 N 424491.99 5546351.90",
+      "mgrs": "34U DA 24491 46351"
+    }
+  },
   "map": {
     "title": "Staff map",
     "open": "Open map (PNG or JPG)",

@@ -1,4 +1,28 @@
 {
+  "calibration": {
+    "title": "Kalibracja",
+    "hint": "Wskaż na mapie 3 lub 4 rozstawione punkty i wpisz ich współrzędne. Aby poprawić położenie, wybierz numer punktu i kliknij mapę.",
+    "point": "Punkt",
+    "pick": "Wskaż na mapie",
+    "format": "Układ współrzędnych",
+    "coords": "Współrzędne",
+    "wgs": "WGS84 · szerokość, długość",
+    "utm": "UTM · strefa, N/S, E, N",
+    "mgrs": "MGRS · 1 m",
+    "invalid": "Błędny zapis lub zakres",
+    "more": "Dodaj czwarty punkt",
+    "less": "Usuń czwarty punkt",
+    "degenerate": "Sprawdź położenia i współrzędne. Punkty muszą być różne i nie mogą leżeć na jednej prostej.",
+    "residual": "Maks. odchyłka dopasowania",
+    "reset": "Usuń kalibrację",
+    "outside": "Poza zakresem układu",
+    "probe": "Wskaż miejsce na mapie",
+    "examples": {
+      "wgs": "50.06465 19.94498",
+      "utm": "34 N 424491.99 5546351.90",
+      "mgrs": "34U DA 24491 46351"
+    }
+  },
   "map": {
     "title": "Sztab",
     "open": "Otwórz mapę (PNG lub JPG)",

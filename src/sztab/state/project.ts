@@ -1,8 +1,9 @@
+import type { Control } from '../georeference'
 import type { Mark } from '../scene'
 
 export type Layer = { id: string, name: string, visible: boolean, locked: boolean, opacity: number }
 export type Item = { id: string, layer: string, mark: Mark }
-export type Project = { layers: Layer[], items: Item[] }
+export type Project = { layers: Layer[], items: Item[], controls?: Control[] }
 
 export function newLayer(name: string): Layer {
   return { id: crypto.randomUUID(), name, visible: true, locked: false, opacity: 100 }
@@ -27,7 +28,7 @@ export function updateLayer(project: Project, id: string, patch: Partial<Omit<La
 
 export function removeLayer(project: Project, id: string): Project {
   if (project.layers.length <= 1 || !project.layers.some(l => l.id === id && !l.locked)) return project
-  return { layers: project.layers.filter(l => l.id !== id), items: project.items.filter(i => i.layer !== id) }
+  return { ...project, layers: project.layers.filter(l => l.id !== id), items: project.items.filter(i => i.layer !== id) }
 }
 
 export function putItem(project: Project, item: Item): Project {
