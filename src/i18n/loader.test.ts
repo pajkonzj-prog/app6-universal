@@ -115,3 +115,21 @@ it('resolves AAP-6 terms by context and preserves bilingual search', () => {
     })
   }
 })
+
+it('matches words in any order across aliases of a single symbol', () => {
+  const dictionary = loadDictionary('en')
+  const target = en.symbolSets['10'].entities['121102']
+  for (const query of ['infantry   armored', 'zmechanizowana\tpiechota', 'PZMECH tracked']) {
+    expect(searchSymbols(dictionary, query).filter(row => row.entry === target)).toHaveLength(1)
+  }
+  expect(searchSymbols(dictionary, 'PZMECH nonexistent')).toEqual([])
+})
+
+it('ranks exact and contiguous phrases above scattered words', () => {
+  const entries = ['blue fast truck', 'big blue truck', 'blue truck']
+    .map(name => ({ name, short: '', tags: [] }))
+  const dictionary = { meta: en.meta, symbolSets: {
+    test: { entities: { a: entries[0], b: entries[1], c: entries[2] }, modifiers1: {}, modifiers2: {} },
+  } }
+  expect(searchSymbols(dictionary, 'blue  truck').map(row => row.code)).toEqual(['c', 'b', 'a'])
+})

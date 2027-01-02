@@ -77,15 +77,20 @@ function searchIndex(dictionary: Dictionary) {
 }
 
 export function searchSymbols(dictionary: Dictionary, query: string): SymbolMatch[] {
-  const needle = normalize(query.trim())
+  const needle = normalize(query.trim()).replace(/\s+/gu, ' ')
   if (!needle) return []
+  const words = [...new Set(needle.split(' '))]
+  const unordered: SymbolMatch[] = []
   const exact: SymbolMatch[] = []
   const partial: SymbolMatch[] = []
   for (const { match, terms } of searchIndex(dictionary)) {
     if (terms.includes(needle)) exact.push(match)
     else if (terms.some(term => term.includes(needle))) partial.push(match)
+    else if (words.length > 1 && words.every(word => terms.some(term => term.includes(word)))) {
+      unordered.push(match)
+    }
   }
-  return exact.concat(partial)
+  return exact.concat(partial, unordered)
 }
 
 // Keep the language of each entry so an English fallback is never attributed to PL.
