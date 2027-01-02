@@ -6,13 +6,15 @@ export type Exam = {
   questions: Question[]
   answers: Card[]
   index: number
+  startedAt: number
+  minutes: Minutes
   deadline: number
   end?: 'timeout' | 'submitted'
 }
 
 export function startExam(deck: Card[], minutes: Minutes, now: number): Exam {
   const { questions } = startRound(deck)
-  return { questions, answers: [], index: 0, deadline: now + minutes * 60_000 }
+  return { questions, answers: [], index: 0, startedAt: now, minutes, deadline: now + minutes * 60_000 }
 }
 
 export type ExamAction = { type: 'pick', sidc: string } | { type: 'tick' | 'next' | 'submit' }
