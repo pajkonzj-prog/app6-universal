@@ -4,6 +4,7 @@ import { advance, answer, roundSize, startRound, type Card, type Question } from
 import { parseSidc } from '../core/sidcParser'
 import { loadDictionary, lookupSymbol } from '../i18n/loader'
 import type { Labels, Language } from '../i18n/ui'
+import { ExamHistory } from './ExamHistory'
 import { previewMatch } from './SymbolSearch'
 
 // Use the same sample and renderer as the visual identifier. A language switch
@@ -122,7 +123,8 @@ function ExamQuestions({ exam, language, labels, dispatch }: ExamProps & { dispa
   </div>
 }
 
-export function ExamReview({ exam, language, labels, onPractice }: ExamProps & {
+export function ExamReview({ exam, language, labels, onPractice, lang = language }: ExamProps & {
+  lang?: Language
   onPractice: (targets: Card[]) => void
 }) {
   const t = labels.quiz
@@ -143,13 +145,12 @@ export function ExamReview({ exam, language, labels, onPractice }: ExamProps & {
       <h3 className="text-xl font-bold">{t.result} {percent}% · {correct} / {total}</h3>
       <p>{errors.length ? t.unanswered + ' · ' + unanswered : t.perfect}</p>
     </div>
-    {errors.length > 0 && <>
-      <button type="button" className={action + ' justify-self-start'}
-        onClick={() => onPractice(errors.map(error => error.target))}>
-        {t.practiceErrors} ({errors.length})
-      </button>
-      <h3 className="font-semibold">{t.review} ({errors.length})</h3>
-    </>}
+    {errors.length > 0 && <button type="button" className={action + ' justify-self-start'}
+      onClick={() => onPractice(errors.map(error => error.target))}>
+      {t.practiceErrors} ({errors.length})
+    </button>}
+    <ExamHistory exam={exam} lang={lang} labels={labels} />
+    {errors.length > 0 && <h3 className="font-semibold">{t.review} ({errors.length})</h3>}
     {errors.map(({ index, target, picked }) =>
       <article key={index} className="rounded-lg border border-slate-200 p-3">
         <h4 className="mb-2 font-semibold">{t.question} {index + 1} · {t[examMode(index)]}</h4>
@@ -206,7 +207,7 @@ export default function SymbolQuiz({ defaultCode, lang, labels }: {
     return <section ref={panel} aria-label={t.title} className="mt-4 grid gap-3 text-sm">
       {tabs}
       {exam && running ? <ExamQuestions exam={exam} language={language} labels={labels} dispatch={dispatch} /> : <>
-        {exam ? <ExamReview exam={exam} language={language} labels={labels}
+        {exam ? <ExamReview exam={exam} lang={lang} language={language} labels={labels}
           onPractice={targets => setRound(startRound(deck, targets))} /> :
           <p><strong>{t.count} {Math.min(roundSize, deck.length)} · </strong>{t.rules}</p>}
         <div className="flex flex-wrap items-center gap-3">
@@ -220,6 +221,7 @@ export default function SymbolQuiz({ defaultCode, lang, labels }: {
             {t.start}
           </button>
         </div>
+        {!exam && <ExamHistory lang={lang} labels={labels} />}
       </>}
       {dictionary}
     </section>
