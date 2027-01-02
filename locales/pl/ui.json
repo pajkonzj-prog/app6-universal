@@ -3,6 +3,7 @@
   "title": "Dekoder SIDC",
   "drawing": {
     "title": "Grafika wielopunktowa",
+    "symbol": "Rodzaj znaku",
     "line": "Linia",
     "area": "Obszar",
     "hint": "Dotknij siatki, aby dodać punkt. Przeciągnij go, aby zmienić kształt.",

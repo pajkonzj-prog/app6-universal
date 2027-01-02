@@ -1,3 +1,4 @@
+import { supports, type DrawingCode } from '../core/drawingCatalog'
 import { MSLookup, WebRenderer } from '@armyc2.c5isr.renderer/mil-sym-ts-web'
 import { parseSidc } from '../core/sidcParser'
 
@@ -7,8 +8,8 @@ const prefix = base.version + base.context + base.standardIdentity + '25' +
   base.status + base.hqTaskForceDummy + '00'
 
 export type Point = [number, number]
-export type Drawing = { code: '1101' | '1201', points: Point[] }
-export type Graphic = { sidc: string, path: Point[], label?: { text: string, at: Point } }
+export type Drawing = { code: DrawingCode, points: Point[] }
+export type Graphic = { sidc: string, path: Point[], labels: { text: string, transform: string }[] }
 
 function valid(p: Point) {
   return Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) &&
@@ -34,8 +35,8 @@ function crossesBoundary(points: Point[]) {
 
 export function renderDrawing({ code, points }: Drawing): Graphic | null {
   try {
-    if (code !== '1101' && code !== '1201') return null
-    const area = code === '1201'
+    const area = supports('area', code)
+    if (!area && !supports('line', code)) return null
     const sidc = prefix + code.padEnd(6, '0') + '0000'
     const info = MSLookup.getInstance().getMSLInfo(sidc)
     if (!info || info.getVersion() !== Number(base.version) || info.getSymbolSet() !== 25 ||
@@ -58,21 +59,27 @@ export function renderDrawing({ code, points }: Drawing): Graphic | null {
     if (result.type !== 'FeatureCollection') return null
     type Geometry = { type: 'MultiLineString', coordinates: Point[][] } |
       { type: 'Point', coordinates: Point } | { type: 'Polygon' }
-    const features: { geometry: Geometry, properties: { label: string } }[] = result.features
-    const find = (kind: string) => features.find(f => f.geometry.type === kind)
-    const line = find('MultiLineString')?.geometry
-    if (line?.type !== 'MultiLineString' || line.coordinates.length !== 1) return null
+    const features: { geometry: Geometry, properties: { label: string, rotation: number, labelAlign: string } }[] = result.features
+    const lines = features.filter(f => f.geometry.type === 'MultiLineString')
+    const line = lines[0]?.geometry
+    if (lines.length !== 1 || line?.type !== 'MultiLineString' || line.coordinates.length !== 1) return null
     const path = line.coordinates[0].map(project)
     if (!path || !path.every(valid) || path.length < (area ? 4 : 2) ||
         (area && path[0].join() !== path.at(-1)?.join())) return null
-    const marker = find('Point')
-    if (marker?.geometry.type === 'Point') {
-      const at = project(marker.geometry.coordinates)
-      if (valid(at) && typeof marker.properties.label === 'string') {
-        return { sidc, path, label: { text: marker.properties.label, at } }
-      }
+    const labels: Graphic['labels'] = []
+    for (const { geometry, properties } of features) {
+      if (geometry.type !== 'Point') continue
+      const { label: text, rotation, labelAlign } = properties
+      const at = project(geometry.coordinates)
+      if (!valid(at) || !Number.isFinite(rotation) || typeof text !== 'string' || !text) return null
+      // Center the label beyond the endpoint and keep it inside the board at the edges.
+      const offset = (labelAlign === 'right' ? -1 : labelAlign === 'left' ? 1 : 0) * (14 + text.length * 8)
+      const angle = rotation * Math.PI / 180
+      const x = Math.max(34, Math.min(766, Math.round(at[0] + offset * Math.cos(angle))))
+      const y = Math.max(34, Math.min(466, Math.round(at[1] + offset * Math.sin(angle))))
+      labels.push({ text, transform: `translate(${x} ${y}) rotate(${rotation})` })
     }
-    return { sidc, path }
+    return { sidc, path, labels }
   } catch {
     return null
   }

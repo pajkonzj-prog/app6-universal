@@ -45,13 +45,25 @@ kształtu. Po zmianie danych porównaj wiersze raportu przed aktualizacją testu
 
 [Test renderowania](../scripts/report-multipoint.test.ts) obejmuje tylko granicę
 (klucz JMSML 1101). RenderSymbol2D zwraca linię GeoJSON MultiLineString
-z trzema zadanymi wierzchołkami. Pozostałe wpisy sprawdzono na poziomie metadanych.
+z trzema zadanymi wierzchołkami. Osobne testy edytora obejmują także pozycje z katalogu poniżej.
 
 
 ## Edytor na siatce umownej
 
-[Edytor](../src/ui/DrawingEditor.tsx) obsługuje granicę (1101) i obszar działań (1201)
-z zestawu 25, przy tych samych ustawieniach SIDC co raport. Każdy szkic ma do 64 punktów.
+[Edytor](../src/ui/DrawingEditor.tsx) utrzymuje jeden szkic linii i jeden obszaru.
+Zmiana rodzaju znaku zachowuje punkty w obrębie danego trybu. [Katalog](../src/core/drawingCatalog.ts)
+obejmuje wpisy JMSML z zestawu 25, przy tych samych ustawieniach SIDC co raport.
+
+| Tryb | Klucze encji | Liczba punktów |
+| --- | --- | --- |
+| Linia | 1101, 1102, 1403, 1407, 1409, 1410, 1414, 1416 | 2–64 |
+| Obszar | 1201, 1202, 1502, 1506, 1507, 1508, 1509 | 3–64 |
+
+[Test](../src/render/multipoint.test.ts) sprawdza każdą pozycję z minimalną liczbą punktów,
+nazwę EN, kod encji, pojedynczą ścieżkę i etykiety w SVG. Umiejscowienie etykiet
+przy końcach linii jest przybliżone. Przegląd wyglądu według norm pozostaje osobnym zadaniem.
+Nazwy bez tłumaczenia PL pochodzą ze słownika EN.
+
 Siatka 800 × 500 jest lokalna. [Renderer](../src/render/multipoint.ts) przelicza ją
 na syntetyczny zakres GeoJSON. Współrzędne nie wskazują położenia na mapie.
 Szkice pozostają w pamięci komponentu, poza linkiem i eksportem znaku punktowego.
@@ -66,7 +78,10 @@ Po zamknięciu edytora worker kończy pracę. Po odświeżeniu szkice znikają.
 „Otwórz JSON” sprawdza plik i pokazuje liczbę punktów. Dopiero „Wczytaj” zastępuje oba szkice.
 Aby zachować bieżącą pracę, zapisz ją przed wczytaniem innego pliku lub odświeżeniem.
 
-Format `app6-sketch` w wersji 1 mieści do 64 par liczb całkowitych na szkic.
+Format `app6-sketch` zachowuje wersję 1 dla pary 1101 i 1201. Inne kombinacje używają
+wersji 2, w której klucze `drafts` wskazują dokładnie jedną linię i jeden obszar z katalogu.
+Pole `active` musi odpowiadać jednemu z tych kluczy. Starszy edytor otwiera tylko wersję 1.
+Obie wersje mieszczą do 64 par liczb całkowitych na szkic.
 Początek układu jest w lewym górnym rogu. Zakres edycji to 8–792 w osi X i 8–492 w osi Y.
 Limit pliku to 16 KiB. Przykład z niedokończoną linią i pustym obszarem
 
@@ -74,5 +89,5 @@ Limit pliku to 16 KiB. Przykład z niedokończoną linią i pustym obszarem
 {"format":"app6-sketch","version":1,"active":"1101","drafts":{"1101":[[100,200]],"1201":[]}}
 ```
 
-„Eksportuj aktywny SVG” zapisuje poprawnie wyrenderowaną geometrię i etykietę na przezroczystym tle
+„Eksportuj aktywny SVG” zapisuje poprawnie wyrenderowaną geometrię i etykiety na przezroczystym tle
 800 × 500, bez siatki ani uchwytów. Do dalszej edycji służy JSON.

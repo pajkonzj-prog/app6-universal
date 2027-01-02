@@ -26,7 +26,7 @@ export function SketchFiles({ labels: t, sketch, graphic, restore }: Props) {
         const blob = new Blob([serializeSketch(sketch)], { type: 'application/json' })
         downloadBlob(blob, 'app6-sketch.json')
       } else if (graphic) {
-        await downloadSymbol({ svg: drawingSvg(graphic, sketch.active), filename: graphic.sidc }, 'svg')
+        await downloadSymbol({ svg: drawingSvg(graphic, sketch[sketch.active].code), filename: graphic.sidc }, 'svg')
       }
     } catch {
       setError('downloadError')
@@ -54,8 +54,8 @@ export function SketchFiles({ labels: t, sketch, graphic, restore }: Props) {
       {t.export}
     </button>
     {pending && <div className="w-full rounded-lg bg-slate-100 p-3">
-      <p className="mb-2" role="status">{t.replace} {t.line} ({pending.drafts['1101'].length})
-        {' · '}{t.area} ({pending.drafts['1201'].length})</p>
+      <p className="mb-2" role="status">{t.replace} {t.line} ({pending.line.points.length})
+        {' · '}{t.area} ({pending.area.points.length})</p>
       <button type="button" className={button} onClick={() => {
         restore(pending)
         setPending(null)

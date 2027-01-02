@@ -1,46 +1,41 @@
 import { SketchFiles } from './SketchFiles'
 import type { Sketch } from '../export/drawingFiles'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Drawing, Graphic, Point } from '../render/multipoint'
 import type en from '../../locales/en/ui.json'
-import { loadDictionary } from '../i18n/loader'
+import { catalog, supports, type Kind } from '../core/drawingCatalog'
+import { lookupSymbol } from '../i18n/loader'
 
 type Props = { labels: typeof en.drawing, lang: string }
 const button = 'rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-40 aria-pressed:bg-teal-800 aria-pressed:text-white'
 
 export function DrawingEditor(props: Props) {
   const [open, setOpen] = useState(false)
-  const [code, setCode] = useState<Drawing['code']>('1101')
-  const [drafts, setDrafts] = useState<Sketch['drafts']>({ '1101': [], '1201': [] })
+  const [sketch, setSketch] = useState<Sketch>({
+    active: 'line', line: { code: '1101', points: [] }, area: { code: '1201', points: [] },
+  })
   return <div className="mb-4 print:hidden">
     <button className={button} type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
       {props.labels.title}
     </button>
-    {open && <Board {...props} code={code} drafts={drafts} setCode={setCode}
-      restore={value => {
-        setDrafts(value.drafts)
-        setCode(value.active)
-      }}
-      update={points => setDrafts(prev => ({ ...prev, [code]: points }))} />}
+    {open && <Board {...props} sketch={sketch} restore={setSketch} />}
   </div>
 }
 
-type BoardProps = Props & {
-  code: Drawing['code']
-  drafts: Sketch['drafts']
-  restore: (value: Sketch) => void
-  setCode: (code: Drawing['code']) => void
-  update: (points: Point[]) => void
-}
+type BoardProps = Props & { sketch: Sketch, restore: (value: Sketch) => void }
 
-function Board({ code, drafts, restore, setCode, update, labels: t, lang }: BoardProps) {
-  const points = drafts[code]
+function Board({ sketch, restore, labels: t, lang }: BoardProps) {
+  const { active } = sketch
+  const { code, points } = sketch[active]
+  function update(points: Point[]) {
+    restore({ ...sketch, [active]: { code, points } })
+  }
   const worker = useRef<Worker | null>(null)
   const request = useRef(0)
   const drag = useRef<{ id: number, index: number } | null>(null)
   const [failed, setFailed] = useState(false)
   const [reply, setReply] = useState<{ drawing: Drawing, graphic: Graphic | null }>()
-  const area = code === '1201'
+  const area = active === 'area'
   const ready = points.length >= (area ? 3 : 2)
   const graphic = reply?.drawing.points === points && reply.drawing.code === code ? reply.graphic : undefined
   useEffect(() => {
@@ -72,16 +67,27 @@ function Board({ code, drafts, restore, setCode, update, labels: t, lang }: Boar
       clamp((event.clientY - rect.top) * 500 / rect.height, 500)]
   }
 
-  const names = useMemo(() => loadDictionary(lang).symbolSets['25'].entities, [lang])
-  const name = names[code].name
+  const options = catalog[active].map(key => ({
+    key, label: lookupSymbol(lang, 'MIL-STD-2525D', '10', '25', 'entities', key),
+  }))
+  const name = options.find(option => option.key === code)?.label?.entry.name ?? code
   const status = failed ? t.unavailable : !ready ? (area ? t.needArea : t.needLine)
     : graphic === undefined ? t.busy : graphic?.sidc ?? t.invalid
   return <section aria-label={t.title} className="mt-3 rounded-xl bg-white p-4 text-sm">
     <div className="flex flex-wrap items-center gap-2">
-      {(['1101', '1201'] as const).map(key =>
-        <button key={key} type="button" className={button} aria-pressed={key === code}
-          onClick={() => setCode(key)}>{key === '1101' ? t.line : t.area}</button>)}
-      <strong lang="en">{name}</strong>
+      {(Object.keys(catalog) as Kind[]).map(key =>
+        <button key={key} type="button" className={button} aria-pressed={key === active}
+          onClick={() => restore({ ...sketch, active: key })}>{t[key]}</button>)}
+      <select aria-label={t.symbol} value={code} className="min-w-0 max-w-full rounded-lg border p-2"
+        onChange={event => {
+          const value = event.target.value
+          if (supports('line', value)) restore({ ...sketch, line: { code: value, points } })
+          if (supports('area', value)) restore({ ...sketch, area: { code: value, points } })
+        }}>
+        {options.map(({ key, label }) => <option key={key} value={key} lang={label?.language}>
+          {label?.entry.name ?? key}
+        </option>)}
+      </select>
     </div>
     <p className="my-2">{t.hint}</p>
     <svg viewBox="0 0 800 500" aria-label={name} className="w-full touch-none cursor-crosshair rounded-lg bg-slate-50"
@@ -107,8 +113,8 @@ function Board({ code, drafts, restore, setCode, update, labels: t, lang }: Boar
       <rect width="800" height="500" fill="url(#grid)" />
       <polyline points={(graphic?.path ?? points).join(' ')} fill={area && graphic ? '#99f6e466' : 'none'}
         stroke={graphic ? '#102538' : '#64748b'} strokeWidth="4" strokeDasharray={graphic ? undefined : '9 7'} />
-      {graphic?.label && <text x={graphic.label.at[0]} y={graphic.label.at[1]}
-        textAnchor="middle" fontSize="24" fontWeight="bold">{graphic.label.text}</text>}
+      {graphic?.labels.map(({ text, transform }, i) => <text key={i} transform={transform}
+        textAnchor="middle" dominantBaseline="central" fontFamily="sans-serif" fontSize="24" fontWeight="bold">{text}</text>)}
       {points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="9" fill="#0f766e" stroke="white" strokeWidth="3" />)}
     </svg>
     <div className="my-3 flex flex-wrap items-center gap-2">
@@ -120,7 +126,7 @@ function Board({ code, drafts, restore, setCode, update, labels: t, lang }: Boar
     </div>
     <p role="status" className="font-semibold">{status}</p>
     <p className="mt-1 text-slate-600">{t.note}</p>
-    <SketchFiles labels={t} sketch={{ active: code, drafts }} restore={restore}
+    <SketchFiles labels={t} sketch={sketch} restore={restore}
       graphic={failed ? null : graphic} />
   </section>
 }
