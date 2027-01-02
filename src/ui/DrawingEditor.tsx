@@ -1,3 +1,4 @@
+import { movePoint } from './movePoint'
 import { sketchShortcut } from './sketchShortcut'
 import { SketchFiles } from './SketchFiles'
 import type { Sketch } from '../export/drawingFiles'
@@ -139,7 +140,17 @@ function Board({ sketch, restore, undo, redo, labels: t, lang }: BoardProps) {
         stroke={graphic ? '#102538' : '#64748b'} strokeWidth="4" strokeDasharray={graphic ? undefined : '9 7'} />
       {graphic?.labels.map(({ text, transform }, i) => <text key={i} transform={transform}
         textAnchor="middle" dominantBaseline="central" fontFamily="sans-serif" fontSize="24" fontWeight="bold">{text}</text>)}
-      {points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="9" fill="#0f766e" stroke="white" strokeWidth="3" />)}
+      {points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="9" fill="#0f766e" stroke="white" strokeWidth="3"
+        tabIndex={0} role="group" aria-label={`${t.count} ${i + 1} / ${points.length} · ${x}, ${y}`}
+        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown"
+        className="focus-visible:stroke-slate-950 focus-visible:outline-2 focus-visible:outline-teal-700"
+        onKeyDown={event => {
+          if (drag.current) return
+          const next = movePoint([x, y], event.nativeEvent)
+          if (!next) return
+          event.preventDefault()
+          if (next[0] !== x || next[1] !== y) update(points.map((point, index) => index === i ? next : point))
+        }} />)}
     </svg>
     <div className="my-3 flex flex-wrap items-center gap-2">
       <button type="button" className={button} aria-keyshortcuts="Control+z" disabled={!undo} onClick={undo}>{t.undoEdit}</button>
