@@ -62,8 +62,12 @@ async function rasterize(svg: string, source: Blob) {
 export async function downloadSymbol(symbol: PreparedSymbol, format: 'svg' | 'png') {
   const source = new Blob([symbol.svg], { type: 'image/svg+xml;charset=utf-8' })
   const blob = format === 'png' ? await rasterize(symbol.svg, source) : source
+  downloadBlob(blob, `${symbol.filename}.${format}`)
+}
+
+export function downloadBlob(blob: Blob, filename: string) {
   const link = document.createElement('a')
-  link.download = `${symbol.filename}.${format}`
+  link.download = filename
   link.href = URL.createObjectURL(blob)
   try {
     link.click()

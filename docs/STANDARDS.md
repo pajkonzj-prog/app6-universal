@@ -59,3 +59,20 @@ Szkice pozostają w pamięci komponentu, poza linkiem i eksportem znaku punktowe
 Service Worker buforuje plik silnika przy instalacji lub aktualizacji PWA.
 Edytor uruchamia go w oddzielnym Web Workerze dopiero po otwarciu.
 Po zamknięciu edytora worker kończy pracę. Po odświeżeniu szkice znikają.
+
+### Pliki lokalne edytora
+
+„Zapisz szkice JSON” zachowuje oba szkice wraz z aktywnym trybem, także przed zakończeniem rysowania.
+„Otwórz JSON” sprawdza plik i pokazuje liczbę punktów. Dopiero „Wczytaj” zastępuje oba szkice.
+Aby zachować bieżącą pracę, zapisz ją przed wczytaniem innego pliku lub odświeżeniem.
+
+Format `app6-sketch` w wersji 1 mieści do 64 par liczb całkowitych na szkic.
+Początek układu jest w lewym górnym rogu. Zakres edycji to 8–792 w osi X i 8–492 w osi Y.
+Limit pliku to 16 KiB. Przykład z niedokończoną linią i pustym obszarem
+
+```json
+{"format":"app6-sketch","version":1,"active":"1101","drafts":{"1101":[[100,200]],"1201":[]}}
+```
+
+„Eksportuj aktywny SVG” zapisuje poprawnie wyrenderowaną geometrię i etykietę na przezroczystym tle
+800 × 500, bez siatki ani uchwytów. Do dalszej edycji służy JSON.
