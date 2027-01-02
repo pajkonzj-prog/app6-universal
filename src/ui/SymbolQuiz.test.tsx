@@ -4,7 +4,7 @@ import { advance, answer, startRound } from '../core/quiz'
 import { parseSidc } from '../core/sidcParser'
 import { languages, loadLocale } from '../i18n/ui'
 import { renderSymbolSvg } from '../render/milsymbolRenderer'
-import SymbolQuiz, { quizDeck } from './SymbolQuiz'
+import SymbolQuiz, { QuizQuestion, quizDeck } from './SymbolQuiz'
 
 const defaultCode = '10031000141211020000'
 const deck = quizDeck(defaultCode)
@@ -58,4 +58,30 @@ it.each(languages)('shows localized controls and a local image without revealing
   expect(html).toContain('src="data:image/svg+xml')
   expect(html).not.toContain('<code')
   expect(html.match(new RegExp('<span lang="' + (lang === 'pl' ? 'pl' : 'en') + '">', 'g'))).toHaveLength(4)
+})
+
+it.each(languages)('asks for a symbol and reveals the names only after selection in %s', async lang => {
+  const { labels } = await loadLocale(lang)
+  const language = lang === 'pl' ? 'pl' : 'en'
+  const options = deck.slice(0, 4)
+  const target = options[2]
+  const render = (picked?: string) => renderToStaticMarkup(
+    <QuizQuestion mode="chooseSymbol" question={{ target, options }} picked={picked}
+      language={language} labels={labels} onPick={() => {}} />,
+  )
+  const before = render()
+  expect(before).toContain(labels.quiz.symbolPrompt)
+  expect(before).toContain('>' + target[language] + '</strong>')
+  expect(before.match(/<img /g)).toHaveLength(4)
+  expect(before).not.toContain('<span')
+  expect(before).not.toContain('disabled')
+  const after = render(options[0].sidc)
+  expect(after.match(/disabled=""/g)).toHaveLength(4)
+  for (const [i, card] of options.entries()) {
+    expect(before).toContain('alt="' + labels.quiz.option + ' ' + (i + 1) + '"')
+    expect(before).toContain(encodeURIComponent(card.svg))
+    expect(before).not.toContain(card.sidc)
+    const mark = card === target ? '✓ ' : i === 0 ? '✗ ' : ''
+    expect(after).toContain(mark + '<span lang="' + language + '">' + card[language] + '</span>')
+  }
 })

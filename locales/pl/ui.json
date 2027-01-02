@@ -2,6 +2,11 @@
   "quiz": {
     "title": "Quiz · Jednostki lądowe",
     "loading": "Wczytywanie quizu…",
+    "mode": "Tryb quizu",
+    "chooseName": "Wybierz nazwę",
+    "chooseSymbol": "Wybierz znak",
+    "symbolPrompt": "Który znak odpowiada tej nazwie?",
+    "option": "Odpowiedź",
     "question": "Pytanie",
     "score": "Punkty",
     "prompt": "Co oznacza ten znak?",

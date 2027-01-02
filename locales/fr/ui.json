@@ -2,6 +2,11 @@
   "quiz": {
     "title": "Quiz · Unités terrestres",
     "loading": "Chargement du quiz…",
+    "mode": "Mode du quiz",
+    "chooseName": "Choisir le nom",
+    "chooseSymbol": "Choisir le symbole",
+    "symbolPrompt": "Quel symbole correspond à ce nom ?",
+    "option": "Réponse",
     "question": "Question",
     "score": "Points",
     "prompt": "Que signifie ce symbole ?",

@@ -1,5 +1,5 @@
 export type Card = { sidc: string, svg: string, pl: string, en: string }
-type Question = { target: Card, options: Card[] }
+export type Question = { target: Card, options: Card[] }
 type Round = { questions: Question[], index: number, picked?: string, missed: Card[] }
 
 function shuffle<T>(values: T[]) {
