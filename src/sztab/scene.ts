@@ -1,12 +1,17 @@
-import type { SymbolText } from '../render/milsymbolRenderer'
-import type { catalog } from '../core/drawingCatalog'
+import { renderSymbolSvg, type SymbolText } from '../render/milsymbolRenderer'
+import type { DrawingCode, Kind } from '../core/drawingCatalog'
 import type { Graphic, Point } from '../render/multipoint'
+
+export function pointIcon(code: string, text?: SymbolText) {
+  const svg = renderSymbolSvg(code, 'color', text)
+  return svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : ''
+}
 
 export type Size = { width: number, height: number }
 export type Raster = Size & { url: string }
 export type Mark =
   | { kind: 'point', at: Point, sidc: string, icon: string, size: number, text: SymbolText }
-  | { kind: 'area', code: typeof catalog.area[number], vertices: Point[], graphic: Graphic }
+  | { kind: Kind, code: DrawingCode, vertices: Point[], graphic: Graphic }
 
 export const initialView = { x: 0, y: 0, zoom: 1 }
 
@@ -34,7 +39,7 @@ export function board(size: Size) {
   }
 }
 
-export async function readRaster(file: File): Promise<Raster> {
+export async function readRaster(file: Blob): Promise<Raster> {
   const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer())
   const starts = (header: number[]) => header.every((b, i) => bytes[i] === b)
   const png = starts([137, 80, 78, 71, 13, 10, 26, 10])
@@ -72,4 +77,12 @@ export function resizeArea(points: Point[], factor: number, map: Size): Point[] 
   const cx = middle(0), cy = middle(1)
   const next = points.map(([x, y]): Point => [cx + (x - cx) * factor, cy + (y - cy) * factor])
   return next.every(([x, y]) => x >= 0 && x <= map.width && y >= 0 && y <= map.height) ? next : null
+}
+
+export function zoomAt(view: typeof initialView, size: Size, factor: number, anchor?: Point) {
+  const zoom = Math.min(32, Math.max(1, view.zoom * factor))
+  const dx = anchor ? anchor[0] - size.width / 2 - view.x : 0
+  const dy = anchor ? anchor[1] - size.height / 2 - view.y : 0
+  const ratio = view.zoom / zoom - 1
+  return pan({ ...view, zoom }, dx * ratio, dy * ratio, size)
 }
