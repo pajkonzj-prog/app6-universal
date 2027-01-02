@@ -13,9 +13,11 @@ function shuffle<T>(values: T[]) {
   return result
 }
 
+export const roundSize = 10
+
 // Retry only missed targets, but keep the entire deck available as alternatives.
 export function startRound(deck: Card[], targets = deck): Round {
-  const questions = deck.length < 4 ? [] : shuffle(targets).slice(0, 10).map(target => {
+  const questions = deck.length < 4 ? [] : shuffle(targets).slice(0, roundSize).map(target => {
     const other = shuffle(deck.filter(card => card.sidc !== target.sidc)).slice(0, 3)
     return { target, options: shuffle([target, ...other]) }
   })

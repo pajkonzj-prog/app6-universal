@@ -1,10 +1,11 @@
+import { examResult, startExam, updateExam } from '../core/exam'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { advance, answer, startRound } from '../core/quiz'
 import { parseSidc } from '../core/sidcParser'
 import { languages, loadLocale } from '../i18n/ui'
 import { renderSymbolSvg } from '../render/milsymbolRenderer'
-import SymbolQuiz, { QuizQuestion, quizDeck } from './SymbolQuiz'
+import SymbolQuiz, { ExamReview, QuizQuestion, quizDeck } from './SymbolQuiz'
 
 const defaultCode = '10031000141211020000'
 const deck = quizDeck(defaultCode)
@@ -83,5 +84,61 @@ it.each(languages)('asks for a symbol and reveals the names only after selection
     expect(before).not.toContain(card.sidc)
     const mark = card === target ? '✓ ' : i === 0 ? '✗ ' : ''
     expect(after).toContain(mark + '<span lang="' + language + '">' + card[language] + '</span>')
+  }
+})
+
+it('accepts only offered answers, counts the latest selection and freezes at the deadline', () => {
+  const exam = startExam(deck, 2, 1000)
+  expect(exam.deadline).toBe(121000)
+  const { target, options } = exam.questions[0]
+  expect(updateExam(exam, { type: 'next' }, 1001)).toBe(exam)
+  expect(updateExam(exam, { type: 'pick', sidc: '' }, 1002)).toBe(exam)
+  const wrong = options.find(card => card !== target)!
+  const first = updateExam(exam, { type: 'pick', sidc: wrong.sidc }, 1003)
+  const changed = updateExam(first, { type: 'pick', sidc: target.sidc }, exam.deadline - 1)
+  const expired = updateExam(changed, { type: 'pick', sidc: wrong.sidc }, exam.deadline)
+  expect(expired.end).toBe('timeout')
+  expect(expired.answers).toEqual([target])
+  expect(examResult(expired)).toMatchObject({ correct: 1, total: 10, percent: 10, unanswered: 9 })
+  expect(updateExam(expired, { type: 'submit' }, exam.deadline + 1)).toBe(expired)
+})
+
+it('grades the full exam once, including a perfect run and a timeout with no answers', () => {
+  let exam = startExam(deck, 5, 0)
+  const empty = updateExam(exam, { type: 'tick' }, 300001)
+  expect(empty.end).toBe('timeout')
+  expect(examResult(empty)).toMatchObject({ percent: 0, unanswered: 10 })
+  for (const { target } of exam.questions) {
+    exam = updateExam(exam, { type: 'pick', sidc: target.sidc }, 5000)
+    exam = updateExam(exam, { type: 'next' }, 5010)
+  }
+  expect(exam.index).toBe(9)
+  const done = updateExam(exam, { type: 'submit' }, 6000)
+  expect(examResult(done)).toEqual({ correct: 10, total: 10, percent: 100, unanswered: 0, errors: [] })
+  expect(updateExam(done, { type: 'tick' }, done.deadline)).toBe(done)
+})
+
+it.each(languages)('hides feedback until submission and compares mistakes with local images in %s', async lang => {
+  const { labels } = await loadLocale(lang)
+  const language = lang === 'pl' ? 'pl' : 'en'
+  const exam = startExam(deck, 10, 0)
+  const question = exam.questions[0]
+  const wrong = question.options.find(card => card !== question.target)!
+  const active = renderToStaticMarkup(<QuizQuestion mode="chooseSymbol" question={question}
+    selected={wrong.sidc} language={language} labels={labels} onPick={() => {}} />)
+  expect(active.match(/aria-pressed="true"/g)).toHaveLength(1)
+  expect(active).not.toMatch(/disabled|✓|✗|<code|<span/)
+  const picked = updateExam(exam, { type: 'pick', sidc: wrong.sidc }, 1000)
+  const done = updateExam(picked, { type: 'submit' }, 2000)
+  expect(examResult(done)).toMatchObject({ percent: 0, unanswered: 9 })
+  const html = renderToStaticMarkup(<ExamReview exam={done} language={language} labels={labels} />)
+  expect(html).toContain(labels.quiz.review)
+  expect(html).toContain(labels.quiz.unanswered)
+  expect(html.match(/<article /g)).toHaveLength(10)
+  const first = html.split('</article>')[0]
+  for (const card of [wrong, question.target]) {
+    expect(first).toContain(encodeURIComponent(card.svg))
+    expect(first).toContain(card[language])
+    expect(first).toContain(card.sidc)
   }
 })
