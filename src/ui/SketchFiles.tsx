@@ -19,17 +19,23 @@ export function SketchFiles({ labels: t, sketch, graphic, restore }: Props) {
   const [pending, setPending] = useState<Sketch | null>(null)
   const [error, setError] = useState<'importError' | 'downloadError'>()
 
-  async function save(kind: 'svg' | 'json') {
+  const [encoding, setEncoding] = useState(false)
+
+  async function save(kind: 'svg' | 'png' | 'json') {
     setError(undefined)
     try {
       if (kind === 'json') {
         const blob = new Blob([serializeSketch(sketch)], { type: 'application/json' })
         downloadBlob(blob, 'app6-sketch.json')
       } else if (graphic) {
-        await downloadSymbol({ svg: drawingSvg(graphic, sketch[sketch.active].code), filename: graphic.sidc }, 'svg')
+        if (kind === 'png') setEncoding(true)
+        const svg = drawingSvg(graphic, sketch[sketch.active].code)
+        await downloadSymbol({ svg, filename: graphic.sidc }, kind)
       }
     } catch {
       setError('downloadError')
+    } finally {
+      if (kind === 'png') setEncoding(false)
     }
   }
 
@@ -53,6 +59,8 @@ export function SketchFiles({ labels: t, sketch, graphic, restore }: Props) {
     <button className={button} type="button" disabled={!graphic} onClick={() => save('svg')}>
       {t.export}
     </button>
+    <button className={button} type="button" disabled={!graphic || encoding} aria-busy={encoding}
+      onClick={() => save('png')}>{t.png}</button>
     {pending && <div className="w-full rounded-lg bg-slate-100 p-3">
       <p className="mb-2" role="status">{t.replace} {t.line} ({pending.line.points.length})
         {' · '}{t.area} ({pending.area.points.length})</p>

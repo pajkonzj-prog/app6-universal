@@ -11,6 +11,7 @@
     "save": "Save sketches as JSON",
     "open": "Open JSON",
     "export": "Export active SVG",
+    "png": "Export PNG (300 DPI)",
     "importError": "Cannot open file. Choose a JSON file from this editor (up to 16 KiB).",
     "downloadError": "Download failed.",
     "replace": "Replace both sketches with the file contents?",

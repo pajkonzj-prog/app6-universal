@@ -11,6 +11,7 @@
     "save": "Zapisz szkice JSON",
     "open": "Otwórz JSON",
     "export": "Eksportuj aktywny SVG",
+    "png": "Eksportuj PNG (300 DPI)",
     "importError": "Nie można otworzyć pliku. Wybierz JSON z tego edytora (do 16 KiB).",
     "downloadError": "Nie udało się pobrać pliku.",
     "replace": "Zastąpić oba szkice zawartością pliku?",
